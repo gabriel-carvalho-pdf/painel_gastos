@@ -99,11 +99,59 @@
     color: #000000;
     box-shadow: 0 0 20px #ffaa00;
 }
+
+.titulo-neon-container {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.titulo-neon {
+    display: inline-block;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin: 0;
+    cursor: default;
+    user-select: none;
+
+    /* Gradiente no nosso #00f0ff com faixa branca para o brilho reluzente */
+    background: linear-gradient(
+        110deg,
+        #00f0ff 0%,
+        #00a8ff 35%,
+        #ffffff 50%,
+        #00a8ff 65%,
+        #00f0ff 100%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    /* Brilho neon em repouso combinando com o card */
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6))
+            drop-shadow(0 0 18px rgba(0, 240, 255, 0.3));
+    transition: background-position 0.7s ease, filter 0.35s ease, transform 0.35s ease;
+}
+
+.titulo-neon:hover {
+    /* Feixe de luz passa pelas letras e o neon acende forte */
+    background-position: 0% 0;
+    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.95))
+            drop-shadow(0 0 28px rgba(0, 240, 255, 0.8))
+            drop-shadow(0 0 45px rgba(0, 240, 255, 0.5));
+    transform: scale(1.03);
+}
     </style>
 </head>
 <body>
     
     <div class="container">
+        <div class="titulo-neon-container">
+    <h1 class="titulo-neon">Painel Financeiro</h1>
+   </div>
         <div class="row justify-content-center">
             <div class="col-md-5 col-lg-4">
                 <div class="card futuristic-card p-4">
