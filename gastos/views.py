@@ -18,6 +18,11 @@ from .forms import RegistroUsuarioForm
 from .forms import RegistroUsuarioForm, PerfilForm
 from django.core.paginator import Paginator
 from .models import Despesa, Investimento, Perfil, Feedback
+import os
+import urllib.request
+import urllib.error
+from pathlib import Path
+from django.http import JsonResponse
 
 
 
@@ -249,3 +254,152 @@ def enviar_feedback(request):
             Feedback.objects.create(usuario=request.user, mensagem=mensagem)
     return redirect('home')
     
+def _obter_chave_gemini():
+    chave = os.environ.get('GEMINI_API_KEY')
+    if chave:
+        return chave.strip()
+    env_path = Path(__file__).resolve().parent.parent / '.env'
+    if env_path.exists():
+        for linha in env_path.read_text(encoding='utf-8').splitlines():
+            linha = linha.strip()
+            if linha and not linha.startswith('#') and '=' in linha:
+                k, v = linha.split('=', 1)
+                if k.strip() == 'GEMINI_API_KEY':
+                    return v.strip().strip('"').strip("'")
+    return None
+
+@login_required(login_url='/login/')
+def assistente_ia(request):
+    if request.method != 'POST':
+        return JsonResponse({'erro': 'Método não permitido.'}, status=405)
+
+    chave_api = _obter_chave_gemini()
+    if not chave_api:
+        return JsonResponse({'erro': 'Chave GEMINI_API_KEY não encontrada no arquivo .env.'}, status=500)
+
+    try:
+        dados = json.loads(request.body)
+        pergunta = dados.get('mensagem', '').strip()
+        mes = int(dados.get('mes', datetime.now().month))
+        ano = int(dados.get('ano', datetime.now().year))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return JsonResponse({'erro': 'Dados inválidos.'}, status=400)
+
+    if not pergunta:
+        return JsonResponse({'erro': 'Digite uma pergunta.'}, status=400)
+
+    despesas = Despesa.objects.filter(usuario=request.user, data__month=mes, data__year=ano)
+    investimentos = Investimento.objects.filter(usuario=request.user, data__month=mes, data__year=ano)
+
+    total_despesas = float(despesas.aggregate(Sum('valor'))['valor__sum'] or 0)
+    total_investimentos = float(investimentos.aggregate(Sum('valor'))['valor__sum'] or 0)
+
+    perfil_usuario, _ = Perfil.objects.get_or_create(usuario=request.user)
+    limite_orcamento = float(perfil_usuario.orcamento_mensal)
+
+    top_despesas = list(
+        despesas.values('descricao').annotate(total=Sum('valor')).order_by('-total')[:5]
+    )
+    top_invest = list(
+        investimentos.values('descricao').annotate(total=Sum('valor')).order_by('-total')[:5]
+    )
+
+    resumo_despesas = ', '.join([f"{d['descricao']} (R$ {float(d['total']):.2f})" for d in top_despesas]) or 'Nenhuma'
+    resumo_invest = ', '.join([f"{i['descricao']} (R$ {float(i['total']):.2f})" for i in top_invest]) or 'Nenhum'
+
+    prompt_sistema = (
+        "Você é um assistente financeiro inteligente integrado a um painel de controle pessoal. "
+        "Responda sempre em português do Brasil, de forma clara, direta, amigável e prática. "
+        "Use parágrafos curtos ou tópicos simples. "
+        "Foque em finanças pessoais, orçamento, economia e educação sobre investimentos "
+        "(sem recomendar compra ou venda de ativos específicos). "
+        "Se o usuário perguntar algo fora de finanças, redirecione educadamente para o tema.\n\n"
+        f"Resumo do usuário no período {mes:02d}/{ano}:\n"
+        f"- Total de despesas: R$ {total_despesas:.2f}\n"
+        f"- Limite de orçamento mensal: R$ {limite_orcamento:.2f}\n"
+        f"- Principais despesas: {resumo_despesas}\n"
+        f"- Total investido no mês: R$ {total_investimentos:.2f}\n"
+        f"- Principais investimentos: {resumo_invest}\n\n"
+        f"Pergunta do usuário: {pergunta}"
+    )
+
+    def descobrir_modelos():
+        try:
+            req_modelos = urllib.request.Request(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                headers={"x-goog-api-key": chave_api},
+                method="GET"
+            )
+            with urllib.request.urlopen(req_modelos, timeout=10) as resp:
+                lista = json.loads(resp.read().decode('utf-8'))
+
+            candidatos = []
+            for m in lista.get('models', []):
+                nome = m.get('name', '').replace('models/', '')
+                low = nome.lower()
+                if (
+                    'generateContent' in m.get('supportedGenerationMethods', [])
+                    and 'gemini' in low
+                    and 'flash' in low
+                    and 'image' not in low
+                    and 'audio' not in low
+                    and 'tts' not in low
+                ):
+                    candidatos.append(nome)
+            # Prioriza modelos 'lite' (mais rápidos e menos congestionados)
+            candidatos.sort(key=lambda x: ('lite' not in x.lower(), x))
+            return candidatos
+        except Exception:
+            return []
+
+    def chamar_gemini(nome_modelo):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{nome_modelo}:generateContent"
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt_sistema}]}]
+        }).encode('utf-8')
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": chave_api
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode('utf-8'))
+
+    modelos_para_testar = ["gemini-flash-lite-latest", "gemini-flash-latest"]
+    ultimo_codigo = None
+
+    try:
+        # Primeiro tenta os atalhos padrão; se falharem, busca a lista da conta
+        for etapa in range(2):
+            for modelo in modelos_para_testar:
+                try:
+                    resultado = chamar_gemini(modelo)
+                    texto = resultado['candidates'][0]['content']['parts'][0]['text']
+                    return JsonResponse({'resposta': texto})
+                except urllib.error.HTTPError as e:
+                    ultimo_codigo = e.code
+                    detalhe = e.read().decode('utf-8', errors='ignore')
+                    print(f"AVISO GEMINI [{modelo}] ({e.code}): {detalhe}")
+                    if e.code in (404, 503, 429):
+                        continue
+                    return JsonResponse({'erro': f'Erro na API da I.A. (código {e.code}).'}, status=502)
+
+            if etapa == 0:
+                extras = [m for m in descobrir_modelos() if m not in modelos_para_testar]
+                if not extras:
+                    break
+                modelos_para_testar = extras[:4]
+
+        if ultimo_codigo == 503:
+            return JsonResponse({'erro': 'Os servidores da I.A. estão com alta demanda agora. Tente novamente em alguns segundos.'}, status=503)
+        if ultimo_codigo == 429:
+            return JsonResponse({'erro': 'Limite temporário da I.A. atingido. Tente novamente em instantes.'}, status=429)
+        return JsonResponse({'erro': 'Não foi possível obter resposta da I.A. agora. Tente novamente.'}, status=502)
+
+    except Exception as e:
+        print(f"ERRO INTERNO GEMINI: {e}")
+        return JsonResponse({'erro': 'Não foi possível conectar à I.A. agora. Tente novamente.'}, status=500)

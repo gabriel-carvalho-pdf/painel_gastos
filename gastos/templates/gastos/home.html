@@ -10,6 +10,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
+        html { scroll-behavior: smooth; }
+        .secao-ancora { scroll-margin-top: 24px; }
+
         .btn[href*="exportar"]:hover { background: #00ff88 !important; color: #000 !important; box-shadow: 0 0 15px #00ff88; }
         
         body {
@@ -58,63 +61,452 @@
         .bar-safe { background: #00f0ff; box-shadow: 0 0 10px #00f0ff; transition: width 0.8s ease; }
         .bar-danger { background: #ff003c; box-shadow: 0 0 15px #ff003c; transition: width 0.8s ease; animation: piscar 1s infinite alternate; }
         @keyframes piscar { from { opacity: 1; } to { opacity: 0.5; } }
+
+        /* ================= MENU LATERAL (SIDEBAR NEON) ================= */
+        .btn-menu-trigger {
+            background: rgba(10, 10, 20, 0.75);
+            border: 1px solid #00f0ff;
+            color: #00f0ff;
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+        .btn-menu-trigger:hover {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 18px #00f0ff;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 1055;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .sidebar-overlay.ativo {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar-neon {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 295px;
+            max-width: 85vw;
+            height: 100vh;
+            background: rgba(10, 10, 22, 0.94);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid #00f0ff;
+            box-shadow: 5px 0 30px rgba(0, 240, 255, 0.2);
+            z-index: 1060;
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 22px 18px;
+            overflow-y: auto;
+        }
+        .sidebar-neon.aberta {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+            margin-bottom: 18px;
+        }
+        .btn-fechar-sidebar {
+            background: transparent;
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            color: #00f0ff;
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-fechar-sidebar:hover {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 12px #00f0ff;
+        }
+
+        .sidebar-section {
+            margin-bottom: 16px;
+        }
+
+        .sidebar-section-label {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #7e8a9a;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 9px 13px;
+            margin-bottom: 9px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item-ciano {
+            color: #00f0ff;
+            border: 1px solid rgba(0, 240, 255, 0.45);
+        }
+        .sidebar-item-ciano:hover,
+        .sidebar-item-ciano.ativo {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+        }
+
+        .sidebar-item-magenta {
+            color: #ff00ff;
+            border: 1px solid rgba(255, 0, 255, 0.45);
+        }
+        .sidebar-item-magenta:hover {
+            background: #ff00ff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+        }
+
+        .sidebar-item-verde {
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.55);
+        }
+        .sidebar-item-verde:hover {
+            background: #00ff88;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.7);
+        }
+
+        .sidebar-item-laranja {
+            color: #ffaa00;
+            border: 1px solid #ffaa00;
+        }
+        .sidebar-item-laranja:hover {
+            background: #ffaa00;
+            color: #000;
+            box-shadow: 0 0 18px #ffaa00;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* ================= MODO PRIVACIDADE ================= */
+        .valor-sigiloso {
+            transition: filter 0.3s ease;
+        }
+        body.modo-privacidade .valor-sigiloso {
+            filter: blur(8px);
+            user-select: none;
+        }
+
+        /* ================= CALCULADORA RÁPIDA NEON ================= */
+        .calc-display {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid #00f0ff;
+            border-radius: 6px;
+            color: #00f0ff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: right;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+            box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.15);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-btn {
+            background: rgba(20, 20, 38, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 12px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .calc-btn:hover {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: #00f0ff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+        }
+
+        .calc-btn-op {
+            color: #00f0ff;
+            border-color: rgba(0, 240, 255, 0.6);
+        }
+        .calc-btn-clear {
+            color: #ffaa00;
+            border-color: rgba(255, 170, 0, 0.6);
+        }
+        .calc-btn-clear:hover {
+            background: #ffaa00;
+            color: #000;
+            border-color: #ffaa00;
+            box-shadow: 0 0 12px #ffaa00;
+        }
+        .calc-btn-equal {
+            background: rgba(0, 240, 255, 0.18);
+            color: #00f0ff;
+            border-color: #00f0ff;
+            grid-column: span 2;
+        }
+        .calc-btn-equal:hover {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 15px #00f0ff;
+        }
+
+        /* ================= SIMULADOR DE JUROS COMPOSTOS ================= */
+        .juros-resultado-box {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 0, 255, 0.4);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-top: 10px;
+        }
+
+        /* ================= LAYOUT LIMPO PARA RELATÓRIO PDF ================= */
+        .somente-impressao { display: none; }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #111111 !important;
+                font-family: Arial, sans-serif !important;
+            }
+            .somente-impressao { display: block !important; }
+            .no-print,
+            .sidebar-neon,
+            .sidebar-overlay,
+            .btn-menu-trigger,
+            .btn-feedback-flutuante,
+            .modal,
+            .pagination {
+                display: none !important;
+            }
+            .futuristic-card {
+                background: #ffffff !important;
+                border: 1px solid #cccccc !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                break-inside: avoid;
+            }
+            h2, h3, h4, h5, h6,
+            .text-neon-ciano,
+            .text-neon-magenta,
+            .valor-gasto,
+            .valor-invest,
+            .text-white {
+                color: #111111 !important;
+                text-shadow: none !important;
+            }
+            .table, .table th, .table td {
+                color: #111111 !important;
+                border-color: #cccccc !important;
+            }
+            .progress-neon {
+                background: #eeeeee !important;
+                border: 1px solid #999999 !important;
+            }
+            .bar-safe, .bar-danger {
+                background: #333333 !important;
+                box-shadow: none !important;
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body>
 
+    <!-- OVERLAY ESCURO DO MENU LATERAL -->
+    <div id="sidebarOverlay" class="sidebar-overlay no-print" onclick="fecharSidebar()"></div>
+
+    <!-- MENU LATERAL RETRÁTIL (OFF-CANVAS) -->
+    <aside id="sidebarNeon" class="sidebar-neon no-print" aria-label="Menu lateral">
+        <!-- Topo: Saudação + Fechar -->
+        <div class="sidebar-header">
+            <div>
+                <div style="font-size: 0.78rem; color: #8892a0; text-transform: uppercase; letter-spacing: 2px;">Painel Financeiro</div>
+                <div class="mt-1" style="font-size: 1.15rem; color: #e0e0e0;">
+                    Olá, <span style="color: #ffaa00; font-weight: 700;">
+                        {% if request.user.perfil.nome_exibicao %}
+                            {{ request.user.perfil.nome_exibicao }}
+                        {% else %}
+                            {{ request.user.username }}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <button type="button" class="btn-fechar-sidebar" onclick="fecharSidebar()" title="Fechar menu">&times;</button>
+        </div>
+
+        <!-- Navegação Rápida -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Navegação Rápida</div>
+
+            <a href="{% url 'home' %}" class="sidebar-item sidebar-item-ciano">
+                <span>📅 Mês Atual</span>
+            </a>
+
+            <button type="button" class="sidebar-item sidebar-item-ciano" onclick="navegarPara('secao-graficos')">
+                <span>📊 Gráficos</span>
+            </button>
+
+            <button type="button" class="sidebar-item sidebar-item-ciano" onclick="navegarPara('secao-despesas')">
+                <span>💸 Despesas</span>
+            </button>
+
+            <button type="button" class="sidebar-item sidebar-item-magenta" onclick="navegarPara('secao-investimentos')">
+                <span>📈 Investimentos</span>
+            </button>
+        </div>
+
+        <!-- Ferramentas -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Ferramentas</div>
+
+            <button type="button" class="sidebar-item sidebar-item-ciano" onclick="abrirModalSidebar('modalCalculadora')">
+                <span>🧮 Calculadora Rápida</span>
+            </button>
+
+            <button type="button" class="sidebar-item sidebar-item-magenta" onclick="abrirModalSidebar('modalJuros')">
+                <span>📈 Juros Compostos</span>
+            </button>
+
+            <button type="button" class="sidebar-item sidebar-item-laranja" onclick="abrirModalSidebar('modalNotas')">
+                <span>📝 Bloco de Notas</span>
+            </button>
+
+            <button type="button" class="sidebar-item sidebar-item-ciano" onclick="gerarRelatorioPDF()">
+                <span>🖨️ Relatório em PDF</span>
+            </button>
+
+            <a href="{% url 'exportar_csv' %}?mes={{ mes_atual }}&ano={{ ano_atual }}" class="sidebar-item sidebar-item-verde">
+                <span>⬇️ Exportar Excel</span>
+            </a>
+
+            <button type="button" id="btnModoPrivacidade" class="sidebar-item sidebar-item-ciano" onclick="alternarPrivacidade()">
+                <span id="textoPrivacidade">👁️ Modo Privacidade</span>
+                <span id="statusPrivacidade" style="font-size: 0.75rem; opacity: 0.85;">OFF</span>
+            </button>
+        </div>
+
+        <!-- Rodapé: Conta -->
+        <div class="sidebar-footer">
+            <div class="sidebar-section-label">Conta</div>
+
+            <a href="{% url 'perfil' %}" class="sidebar-item sidebar-item-ciano">
+                <span>👤 Meu Perfil</span>
+            </a>
+
+            <a href="{% url 'alterar_senha' %}" class="sidebar-item sidebar-item-ciano">
+                <span>🔑 Alterar Senha</span>
+            </a>
+
+            <form action="{% url 'logout' %}" method="POST" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-item sidebar-item-laranja m-0">
+                    <span>🚪 Encerrar Sessão</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
     <div class="container mt-4 pb-5">
         
-       <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold m-0" style="text-shadow: 0 0 15px #fff;">Dashboard Central</h2>
-    
-    <!-- Bloco da direita: Saudação em cima, Botões em baixo -->
-    <div class="text-end">
-        <!-- Saudação Sutil -->
-        <div class="mb-2" style="color: #ccc; font-size: 0.9rem;">
-            Olá, <span style="color: #ffaa00; font-weight: bold;">
-                {% if request.user.perfil.nome_exibicao %}
-                    {{ request.user.perfil.nome_exibicao }}
-                {% else %}
-                    {{ request.user.username }}
-                {% endif %}
-            </span>
+        <!-- CABEÇALHO EXCLUSIVO DO RELATÓRIO PDF -->
+        <div class="somente-impressao mb-3 pb-2" style="border-bottom: 2px solid #222;">
+            <h3 class="m-0 fw-bold">Relatório Financeiro — Período {{ mes_atual }}/{{ ano_atual }}</h3>
+            <small>Usuário: {% if request.user.perfil.nome_exibicao %}{{ request.user.perfil.nome_exibicao }}{% else %}{{ request.user.username }}{% endif %}</small>
         </div>
-        
-        <!-- O seu formulário original intacto -->
-        <form action="{% url 'logout' %}" method="POST" class="m-0">
-            {% csrf_token %}
-            <a href="{% url 'perfil' %}" class="btn btn-outline-info me-2">Meu Perfil</a>
-            <button type="submit" class="btn-ciano" style="border-color: #ff003c; color: #ff003c; padding: 6px 15px;">Encerrar Sessão</button>
-        </form>
-    </div>
-</div>
-   <!-- Barra de Pesquisa Ciberpunk (Simetria Blindada) -->
-<div class="row mb-4 mt-3">
-    <div class="col-md-8 mx-auto">
-        <form method="GET" action="{% url 'home' %}">
-            <div class="input-group" style="height: 42px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.1); border-radius: 5px;">
-                
-                <!-- Input forçado a 42px -->
-                <input type="text" name="pesquisa" class="form-control shadow-none" placeholder="Pesquisar por nome da despesa ou investimento..." value="{{ request.GET.pesquisa }}" style="height: 42px; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #00f0ff; border-right: none;">
-                
-                <!-- Botão Pesquisar forçado a 42px e centrado -->
-                <button type="submit" class="btn shadow-none" style="height: 42px; background: rgba(0, 240, 255, 0.15); color: #00f0ff; border: 1px solid #00f0ff; display: flex; align-items: center; justify-content: center; padding: 0 20px;">
-                    Pesquisar
+
+        <!-- TOPO LIMPO COM BOTÃO DO MENU + TÍTULO -->
+        <div class="d-flex align-items-center justify-content-between mb-4 no-print">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn-menu-trigger" onclick="abrirSidebar()" title="Abrir Menu">
+                    ☰
                 </button>
-                
-                <!-- Botão Limpar forçado a 42px e centrado -->
-                {% if request.GET.pesquisa %}
-                <a href="{% url 'home' %}" class="btn shadow-none" style="height: 42px; background: rgba(0,0,0,0.8); color: #ccc; border: 1px solid #555; display: flex; align-items: center; justify-content: center; padding: 0 20px;">
-                    Limpar
-                </a>
-                {% endif %}
-                
+                <h2 class="fw-bold m-0" style="text-shadow: 0 0 15px #fff;">Dashboard Central</h2>
             </div>
-        </form>
-    </div>
-</div>
+        </div>
+
+        <!-- Barra de Pesquisa Ciberpunk (Simetria Blindada) -->
+        <div class="row mb-4 mt-3 no-print">
+            <div class="col-md-8 mx-auto">
+                <form method="GET" action="{% url 'home' %}">
+                    <div class="input-group" style="height: 42px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.1); border-radius: 5px;">
+                        
+                        <!-- Input forçado a 42px -->
+                        <input type="text" name="pesquisa" class="form-control shadow-none" placeholder="Pesquisar por nome da despesa ou investimento..." value="{{ request.GET.pesquisa }}" style="height: 42px; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #00f0ff; border-right: none;">
+                        
+                        <!-- Botão Pesquisar forçado a 42px e centrado -->
+                        <button type="submit" class="btn shadow-none" style="height: 42px; background: rgba(0, 240, 255, 0.15); color: #00f0ff; border: 1px solid #00f0ff; display: flex; align-items: center; justify-content: center; padding: 0 20px;">
+                            Pesquisar
+                        </button>
+                        
+                        <!-- Botão Limpar forçado a 42px e centrado -->
+                        {% if request.GET.pesquisa %}
+                        <a href="{% url 'home' %}" class="btn shadow-none" style="height: 42px; background: rgba(0,0,0,0.8); color: #ccc; border: 1px solid #555; display: flex; align-items: center; justify-content: center; padding: 0 20px;">
+                            Limpar
+                        </a>
+                        {% endif %}
+                        
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Barra de Filtro Temporal -->
-        <div class="card futuristic-card p-3 mb-4" style="border-color: rgba(255,255,255,0.2);">
+        <div class="card futuristic-card p-3 mb-4 no-print" style="border-color: rgba(255,255,255,0.2);">
             <form method="GET" class="row g-3 align-items-center m-0">
                 <div class="col-auto">
                     <span class="text-uppercase fw-bold" style="color: #aaa; letter-spacing: 1px;">Período Analisado:</span>
@@ -145,12 +537,6 @@
                 <div class="col-auto">
                     <button type="submit" class="btn btn-sm btn-outline-light" style="letter-spacing: 1px;">FILTRAR</button>
                 </div>
-                <!-- BOTÃO DE EXPORTAR -->
-                <div class="col-auto ms-auto">
-                    <a href="{% url 'exportar_csv' %}?mes={{ mes_atual }}&ano={{ ano_atual }}" class="btn btn-sm" style="background: transparent; color: #00ff88; border: 1px solid #00ff88; letter-spacing: 1px; font-weight: bold; transition: 0.3s;">
-                        ⬇️ EXPORTAR EXCEL
-                    </a>
-                </div>
             </form>
         </div>
 
@@ -159,22 +545,19 @@
             <div class="col-md-6">
                 <div class="card futuristic-card card-gastos text-center p-3">
                     <h5 class="text-neon-ciano text-uppercase">Total de Despesas</h5>
-                    <h3 class="valor-gasto m-0">R$ {{ total_despesas|floatformat:2 }}</h3>
+                    <h3 class="valor-gasto valor-sigiloso m-0">R$ {{ total_despesas|floatformat:2 }}</h3>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="card futuristic-card card-invest text-center p-3">
                     <h5 class="text-neon-magenta text-uppercase">Total Investido</h5>
-                    <h3 class="valor-invest m-0">R$ {{ total_investimentos|floatformat:2 }}</h3>
+                    <h3 class="valor-invest valor-sigiloso m-0">R$ {{ total_investimentos|floatformat:2 }}</h3>
                 </div>
             </div>
         </div>
 
-        <!-- ... os dois cartões de totais terminam aqui ... -->
-        </div>
-
-        <!-- PAINEL DO GRÁFICO (adicione este bloco) -->
-        <div class="row mb-4">
+        <!-- PAINEL DO GRÁFICO -->
+        <div id="secao-graficos" class="row mb-4 secao-ancora">
             <div class="col-12">
                 <div class="card futuristic-card p-3 d-flex flex-column align-items-center" style="border-color: rgba(255,255,255,0.1);">
                     <h5 class="text-uppercase fw-bold mb-3" style="color: #aaa; letter-spacing: 2px;">| Balanço Financeiro</h5>
@@ -185,16 +568,12 @@
             </div>
         </div>
 
-        <div class="row">
-            <!-- COLUNA ESQUERDA: GASTOS (continua aqui) ... -->
-
-            
         <!-- BARRA DE ORÇAMENTO (OCUPANDO A LARGURA TOTAL) -->
         <div class="mb-4">
             <div class="d-flex justify-content-between mb-1" style="font-size: 0.9rem; text-transform: uppercase;">
                 <span style="color: #00f0ff; letter-spacing: 1px; font-weight: bold;">
-                    | Orçamento de Despesas (R$ {{ limite_orcamento|floatformat:2 }})
-                    <a href="{% url 'definir_orcamento' %}" class="btn-editar ms-2" style="font-size: 0.7rem; padding: 1px 5px;">Alterar</a>
+                    | Orçamento de Despesas (<span class="valor-sigiloso">R$ {{ limite_orcamento|floatformat:2 }}</span>)
+                    <a href="{% url 'definir_orcamento' %}" class="btn-editar ms-2 no-print" style="font-size: 0.7rem; padding: 1px 5px;">Alterar</a>
                 </span>
                 <span class="{% if alerta_orcamento %}text-danger fw-bold{% else %}text-white{% endif %}">{{ percentual_gasto|floatformat:0 }}% Utilizado</span>
             </div>
@@ -203,7 +582,7 @@
             </div>
         </div>
 
-<!-- GRÁFICOS DE DETALHAMENTO (BARRAS HORIZONTAIS) -->
+        <!-- GRÁFICOS DE DETALHAMENTO (BARRAS HORIZONTAIS) -->
         <div class="row mb-4">
             <!-- Gráfico de Despesas -->
             <div class="col-md-6 mb-3 mb-md-0">
@@ -223,11 +602,10 @@
 
         <div class="row">
             <!-- COLUNA ESQUERDA: GASTOS -->
-            <div class="col-md-6">
+            <div id="secao-despesas" class="col-md-6 secao-ancora">
                 <h4 class="text-neon-ciano fw-bold mb-3">| Despesas</h4>
                 
-                
-                <div class="card futuristic-card card-gastos p-3">
+                <div class="card futuristic-card card-gastos p-3 no-print">
                     <form method="POST">
                         {% csrf_token %}
                         {{ form_despesa.as_p }}
@@ -235,72 +613,68 @@
                     </form>
                 </div>
                 <div class="card futuristic-card card-gastos p-3">
-                <div class="table-responsive">   
-                    <table class="table table-dark table-hover m-0" style="background-color: transparent;">
-                        <thead>
-                            <tr style="color: #00f0ff;">
-                                <th>Descrição</th>
-                                <th>Valor</th>
-                                <th>Data</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in despesas %}
-                            <tr>
-                                <td>{{ item.descricao }}</td>
-                                <td class="valor-gasto">R$ {{ item.valor }}</td>
-                                <td>{{ item.data|date:"d/m/Y" }}</td>
-                                <td>
-                                    <a href="{% url 'editar_despesa' item.id %}" class="btn-editar">Editar</a>
-                                    <!-- Botão que abre o Modal -->
-                                    <a href="#" class="btn-apagar" data-bs-toggle="modal" data-bs-target="#modalApagarDespesa{{ item.id }}">Apagar</a>
+                    <div class="table-responsive">   
+                        <table class="table table-dark table-hover m-0" style="background-color: transparent;">
+                            <thead>
+                                <tr style="color: #00f0ff;">
+                                    <th>Descrição</th>
+                                    <th>Valor</th>
+                                    <th>Data</th>
+                                    <th class="no-print">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in despesas %}
+                                <tr>
+                                    <td>{{ item.descricao }}</td>
+                                    <td class="valor-gasto valor-sigiloso">R$ {{ item.valor }}</td>
+                                    <td>{{ item.data|date:"d/m/Y" }}</td>
+                                    <td class="no-print">
+                                        <a href="{% url 'editar_despesa' item.id %}" class="btn-editar">Editar</a>
+                                        <!-- Botão que abre o Modal -->
+                                        <a href="#" class="btn-apagar" data-bs-toggle="modal" data-bs-target="#modalApagarDespesa{{ item.id }}">Apagar</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center py-3 text-muted">Sem despesas registadas.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-center mt-4 mb-5 no-print">
+                        <nav aria-label="Navegação da tabela">
+                            <ul class="pagination" style="background: rgba(10, 10, 20, 0.8); border-radius: 8px; border: 1px solid #ffaa00; padding: 5px; box-shadow: 0 0 15px rgba(255, 170, 0, 0.1);">
+                                {% if despesas.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link shadow-none" href="?page={{ despesas.previous_page_number }}" style="background: transparent; color: #ffaa00; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
+                                        &laquo; Anterior
+                                    </a>
+                                </li>
+                                {% endif %}
 
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="4" class="text-center py-3 text-muted">Sem despesas registadas.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                   </div>
-                   <div class="d-flex justify-content-center mt-4 mb-5">
-                   <nav aria-label="Navegação da tabela">
-                   <ul class="pagination" style="background: rgba(10, 10, 20, 0.8); border-radius: 8px; border: 1px solid #ffaa00; padding: 5px; box-shadow: 0 0 15px rgba(255, 170, 0, 0.1);">
-            
-                   {% if despesas.has_previous %}
-                  <li class="page-item">
-                    <a class="page-link shadow-none" href="?page={{ despesas.previous_page_number }}" style="background: transparent; color: #ffaa00; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
-                        &laquo; Anterior
-                    </a>
-                </li>
-            {% endif %}
+                                <li class="page-item disabled">
+                                    <span class="page-link" style="background: transparent; color: #fff; border: none;">
+                                        Página {{ despesas.number }} de {{ despesas.paginator.num_pages }}
+                                    </span>
+                                </li>
 
-            <li class="page-item disabled">
-                <span class="page-link" style="background: transparent; color: #fff; border: none;">
-                    Página {{ despesas.number }} de {{ despesas.paginator.num_pages }}
-                </span>
-            </li>
-
-            {% if despesas.has_next %}
-                <li class="page-item">
-                    <a class="page-link shadow-none" href="?page={{ despesas.next_page_number }}" style="background: transparent; color: #ffaa00; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
-                        Próxima &raquo;
-                    </a>
-                </li>
-            {% endif %}
-
-          </ul>
-            </nav>
-                </div>
-
+                                {% if despesas.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link shadow-none" href="?page={{ despesas.next_page_number }}" style="background: transparent; color: #ffaa00; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
+                                        Próxima &raquo;
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
       
             <!-- COLUNA DIREITA: INVESTIMENTOS -->
-            <div class="col-md-6">
+            <div id="secao-investimentos" class="col-md-6 secao-ancora">
                 <h4 class="text-neon-magenta fw-bold mb-3">| Investimentos</h4>
-                <div class="card futuristic-card card-invest p-3">
+                <div class="card futuristic-card card-invest p-3 no-print">
                     <form method="POST">
                         {% csrf_token %}
                         {{ form_investimento.as_p }}
@@ -308,75 +682,372 @@
                     </form>
                 </div>
                 <div class="card futuristic-card card-invest p-3">
-                <div class="table-responsive">   
-                    <table class="table table-dark table-hover m-0" style="background-color: transparent;">
-                        <thead>
-                            <tr style="color: #ff00ff;">
-                                <th>Ativo</th>
-                                <th>Valor</th>
-                                <th>Data</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in investimentos %}
-                            <tr>
-                                <td>{{ item.descricao }}</td>
-                                <td class="valor-invest">R$ {{ item.valor }}</td>
-                                <td>{{ item.data|date:"d/m/Y" }}</td>
-                                <td>
-                                    <a href="{% url 'editar_investimento' item.id %}" class="btn-editar">Editar</a>
-                                    <!-- Botão que abre o Modal -->
-                                    <a href="#" class="btn-apagar" data-bs-toggle="modal" data-bs-target="#modalApagarInvest{{ item.id }}">Apagar</a>
+                    <div class="table-responsive">   
+                        <table class="table table-dark table-hover m-0" style="background-color: transparent;">
+                            <thead>
+                                <tr style="color: #ff00ff;">
+                                    <th>Ativo</th>
+                                    <th>Valor</th>
+                                    <th>Data</th>
+                                    <th class="no-print">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in investimentos %}
+                                <tr>
+                                    <td>{{ item.descricao }}</td>
+                                    <td class="valor-invest valor-sigiloso">R$ {{ item.valor }}</td>
+                                    <td>{{ item.data|date:"d/m/Y" }}</td>
+                                    <td class="no-print">
+                                        <a href="{% url 'editar_investimento' item.id %}" class="btn-editar">Editar</a>
+                                        <!-- Botão que abre o Modal -->
+                                        <a href="#" class="btn-apagar" data-bs-toggle="modal" data-bs-target="#modalApagarInvest{{ item.id }}">Apagar</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center py-3 text-muted">Sem investimentos registados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- ========================================== -->
+                    <!-- PAGINAÇÃO DOS INVESTIMENTOS (MAGENTA)      -->
+                    <!-- ========================================== -->
+                    <div class="d-flex justify-content-center mt-4 mb-5 no-print">
+                        <nav aria-label="Navegação da tabela de investimentos">
+                            <ul class="pagination" style="background: rgba(20, 10, 20, 0.8); border-radius: 8px; border: 1px solid #ff00ff; padding: 5px; box-shadow: 0 0 15px rgba(255, 0, 255, 0.1);">
+                                {% if investimentos.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link shadow-none" href="?page_inv={{ investimentos.previous_page_number }}" style="background: transparent; color: #ff00ff; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
+                                        &laquo; Anterior
+                                    </a>
+                                </li>
+                                {% endif %}
 
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="4" class="text-center py-3 text-muted">Sem investimentos registados.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                <li class="page-item disabled">
+                                    <span class="page-link" style="background: transparent; color: #fff; border: none;">
+                                        Página {{ investimentos.number }} de {{ investimentos.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if investimentos.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link shadow-none" href="?page_inv={{ investimentos.next_page_number }}" style="background: transparent; color: #ff00ff; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
+                                        Próxima &raquo;
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
-                <!-- ========================================== -->
-                <!-- PAGINAÇÃO DOS INVESTIMENTOS (MAGENTA)      -->
-                <!-- ========================================== -->
-              <div class="d-flex justify-content-center mt-4 mb-5">
-           <nav aria-label="Navegação da tabela de investimentos">
-              <ul class="pagination" style="background: rgba(20, 10, 20, 0.8); border-radius: 8px; border: 1px solid #ff00ff; padding: 5px; box-shadow: 0 0 15px rgba(255, 0, 255, 0.1);">
-            
-            {% if investimentos.has_previous %}
-                <li class="page-item">
-                    <a class="page-link shadow-none" href="?page_inv={{ investimentos.previous_page_number }}" style="background: transparent; color: #ff00ff; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
-                        &laquo; Anterior
-                    </a>
-                </li>
-            {% endif %}
-
-            <li class="page-item disabled">
-                <span class="page-link" style="background: transparent; color: #fff; border: none;">
-                    Página {{ investimentos.number }} de {{ investimentos.paginator.num_pages }}
-                </span>
-            </li>
-
-            {% if investimentos.has_next %}
-                <li class="page-item">
-                    <a class="page-link shadow-none" href="?page_inv={{ investimentos.next_page_number }}" style="background: transparent; color: #ff00ff; border: none; text-transform: uppercase; font-weight: bold; outline: none;">
-                        Próxima &raquo;
-                    </a>
-                </li>
-            {% endif %}
-            
-           </ul>
-         </nav>
-      </div>
             </div>
         </div>
-     </div>
-<!-- Script do Gráfico Futurista -->
+    </div>
+
+    <!-- MODAL DA CALCULADORA RÁPIDA -->
+    <div class="modal fade" id="modalCalculadora" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="background: #0d0d1a; border: 1px solid #00f0ff; box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);">
+                <div class="modal-header py-2" style="border-bottom: 1px solid rgba(0, 240, 255, 0.25);">
+                    <h6 class="modal-title fw-bold text-neon-ciano text-uppercase m-0">🧮 Calculadora Rápida</h6>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="calcDisplay" class="calc-display">0</div>
+                    <div class="calc-grid">
+                        <button type="button" class="calc-btn calc-btn-clear" onclick="calcLimpar()">C</button>
+                        <button type="button" class="calc-btn calc-btn-clear" onclick="calcApagar()">⌫</button>
+                        <button type="button" class="calc-btn calc-btn-op" onclick="calcInserir('/')">÷</button>
+                        <button type="button" class="calc-btn calc-btn-op" onclick="calcInserir('*')">×</button>
+
+                        <button type="button" class="calc-btn" onclick="calcInserir('7')">7</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('8')">8</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('9')">9</button>
+                        <button type="button" class="calc-btn calc-btn-op" onclick="calcInserir('-')">−</button>
+
+                        <button type="button" class="calc-btn" onclick="calcInserir('4')">4</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('5')">5</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('6')">6</button>
+                        <button type="button" class="calc-btn calc-btn-op" onclick="calcInserir('+')">+</button>
+
+                        <button type="button" class="calc-btn" onclick="calcInserir('1')">1</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('2')">2</button>
+                        <button type="button" class="calc-btn" onclick="calcInserir('3')">3</button>
+                        <button type="button" class="calc-btn calc-btn-op" onclick="calcInserir('.')">.</button>
+
+                        <button type="button" class="calc-btn" onclick="calcInserir('0')">0</button>
+                        <button type="button" id="btnCopiarCalc" class="calc-btn" style="font-size: 0.85rem; color: #00ff88; border-color: rgba(0, 255, 136, 0.5);" onclick="calcCopiar()" title="Copiar resultado">Copiar</button>
+                        <button type="button" class="calc-btn calc-btn-equal" onclick="calcCalcular()">=</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SIMULADOR DE JUROS COMPOSTOS -->
+    <div class="modal fade" id="modalJuros" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0d0d1a; border: 1px solid #ff00ff; box-shadow: 0 0 25px rgba(255, 0, 255, 0.25);">
+                <div class="modal-header py-2" style="border-bottom: 1px solid rgba(255, 0, 255, 0.25);">
+                    <h6 class="modal-title fw-bold text-neon-magenta text-uppercase m-0">📈 Simulador de Juros Compostos</h6>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="jurosInicial">Valor Inicial (R$)</label>
+                            <input type="number" id="jurosInicial" step="0.01" min="0" value="1000" class="mb-2">
+                        </div>
+                        <div class="col-6">
+                            <label for="jurosAporte">Aporte Mensal (R$)</label>
+                            <input type="number" id="jurosAporte" step="0.01" min="0" value="500" class="mb-2">
+                        </div>
+                        <div class="col-6">
+                            <label for="jurosTaxa">Taxa Anual (%)</label>
+                            <input type="number" id="jurosTaxa" step="0.1" min="0" value="10.5" class="mb-2">
+                        </div>
+                        <div class="col-6">
+                            <label for="jurosAnos">Período (Anos)</label>
+                            <input type="number" id="jurosAnos" step="1" min="1" value="5" class="mb-2">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-magenta w-100 py-2 mt-2" onclick="calcularJurosCompostos()">
+                        Simular Rendimento
+                    </button>
+
+                    <div id="jurosResultado" class="juros-resultado-box d-none">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="color: #aaa;">Total Investido:</span>
+                            <strong id="resInvestido" style="color: #00f0ff;">R$ 0,00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="color: #aaa;">Total em Juros:</span>
+                            <strong id="resJuros" style="color: #39ff14;">R$ 0,00</strong>
+                        </div>
+                        <hr style="border-color: rgba(255,255,255,0.15); margin: 8px 0;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-uppercase fw-bold" style="color: #fff;">Montante Final:</span>
+                            <strong id="resMontante" class="text-neon-magenta" style="font-size: 1.35rem;">R$ 0,00</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BLOCO DE NOTAS FINANCEIRAS -->
+    <div class="modal fade" id="modalNotas" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0d0d1a; border: 1px solid #ffaa00; box-shadow: 0 0 25px rgba(255, 170, 0, 0.22);">
+                <div class="modal-header py-2" style="border-bottom: 1px solid rgba(255, 170, 0, 0.25);">
+                    <h6 class="modal-title fw-bold text-uppercase m-0" style="color: #ffaa00;">📝 Bloco de Notas Financeiras</h6>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="campoNotasFinanceiras" rows="7" class="form-control shadow-none"
+                              placeholder="Anote boletos a vencer, metas do mês ou próximos aportes..."
+                              style="background: rgba(0, 0, 0, 0.65); color: #fff; border: 1px solid rgba(255, 170, 0, 0.6); font-size: 1rem;"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small id="statusNotas" style="color: #00ff88; font-size: 0.85rem;">Salvo automaticamente neste navegador</small>
+                        <button type="button" class="btn btn-sm shadow-none" onclick="limparNotas()"
+                                style="border: 1px solid #ff003c; color: #ff003c; text-transform: uppercase; font-weight: 700;">
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script do Menu Lateral, Navegação Rápida, Modo Privacidade, Calculadora, Juros e Notas -->
+    <script>
+        function abrirSidebar() {
+            document.getElementById('sidebarNeon').classList.add('aberta');
+            document.getElementById('sidebarOverlay').classList.add('ativo');
+        }
+
+        function fecharSidebar() {
+            document.getElementById('sidebarNeon').classList.remove('aberta');
+            document.getElementById('sidebarOverlay').classList.remove('ativo');
+        }
+
+        function navegarPara(idSecao) {
+            fecharSidebar();
+            const destino = document.getElementById(idSecao);
+            if (destino) {
+                setTimeout(() => {
+                    destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 150);
+            }
+        }
+
+        function abrirModalSidebar(idModal) {
+            fecharSidebar();
+            const modalEl = document.getElementById(idModal);
+            if (modalEl) {
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+        }
+
+        function gerarRelatorioPDF() {
+            fecharSidebar();
+            setTimeout(() => {
+                window.print();
+            }, 350);
+        }
+
+        // Fecha o menu ao apertar ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                fecharSidebar();
+            }
+        });
+
+        // --- MODO PRIVACIDADE ---
+        function atualizarVisualPrivacidade(ativo) {
+            const btn = document.getElementById('btnModoPrivacidade');
+            const texto = document.getElementById('textoPrivacidade');
+            const status = document.getElementById('statusPrivacidade');
+
+            if (ativo) {
+                document.body.classList.add('modo-privacidade');
+                btn.classList.add('ativo');
+                texto.textContent = '🙈 Modo Privacidade';
+                status.textContent = 'ON';
+            } else {
+                document.body.classList.remove('modo-privacidade');
+                btn.classList.remove('ativo');
+                texto.textContent = '👁️ Modo Privacidade';
+                status.textContent = 'OFF';
+            }
+        }
+
+        function alternarPrivacidade() {
+            const estaAtivo = document.body.classList.contains('modo-privacidade');
+            const novoEstado = !estaAtivo;
+            localStorage.setItem('modoPrivacidade', novoEstado ? 'true' : 'false');
+            atualizarVisualPrivacidade(novoEstado);
+        }
+
+        // --- CALCULADORA RÁPIDA ---
+        let calcExpressao = '';
+
+        function atualizarDisplayCalc() {
+            document.getElementById('calcDisplay').textContent = calcExpressao || '0';
+        }
+
+        function calcInserir(valor) {
+            if (calcExpressao === 'Erro') calcExpressao = '';
+            calcExpressao += valor;
+            atualizarDisplayCalc();
+        }
+
+        function calcLimpar() {
+            calcExpressao = '';
+            atualizarDisplayCalc();
+        }
+
+        function calcApagar() {
+            if (calcExpressao === 'Erro') {
+                calcExpressao = '';
+            } else {
+                calcExpressao = calcExpressao.slice(0, -1);
+            }
+            atualizarDisplayCalc();
+        }
+
+        function calcCalcular() {
+            if (!calcExpressao) return;
+            try {
+                if (!/^[0-9+\-*/.() ]+$/.test(calcExpressao)) {
+                    throw new Error('Expressão inválida');
+                }
+                const resultado = Function('"use strict"; return (' + calcExpressao + ')')();
+                if (!isFinite(resultado)) {
+                    calcExpressao = 'Erro';
+                } else {
+                    calcExpressao = String(Math.round(resultado * 100) / 100);
+                }
+            } catch (e) {
+                calcExpressao = 'Erro';
+            }
+            atualizarDisplayCalc();
+        }
+
+        function calcCopiar() {
+            const valor = document.getElementById('calcDisplay').textContent;
+            if (!valor || valor === 'Erro') return;
+            navigator.clipboard.writeText(valor).then(() => {
+                const btn = document.getElementById('btnCopiarCalc');
+                const textoOriginal = btn.textContent;
+                btn.textContent = 'OK!';
+                setTimeout(() => { btn.textContent = textoOriginal; }, 1200);
+            });
+        }
+
+        // --- SIMULADOR DE JUROS COMPOSTOS ---
+        function formatarBRL(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function calcularJurosCompostos() {
+            const inicial = parseFloat(document.getElementById('jurosInicial').value) || 0;
+            const aporte = parseFloat(document.getElementById('jurosAporte').value) || 0;
+            const taxaAnual = (parseFloat(document.getElementById('jurosTaxa').value) || 0) / 100;
+            const anos = parseInt(document.getElementById('jurosAnos').value) || 0;
+
+            if (anos <= 0) return;
+
+            const meses = anos * 12;
+            const taxaMensal = Math.pow(1 + taxaAnual, 1 / 12) - 1;
+
+            let montante = inicial;
+            for (let i = 0; i < meses; i++) {
+                montante = montante * (1 + taxaMensal) + aporte;
+            }
+
+            const totalInvestido = inicial + (aporte * meses);
+            const totalJuros = montante - totalInvestido;
+
+            document.getElementById('resInvestido').textContent = formatarBRL(totalInvestido);
+            document.getElementById('resJuros').textContent = formatarBRL(totalJuros);
+            document.getElementById('resMontante').textContent = formatarBRL(montante);
+            document.getElementById('jurosResultado').classList.remove('d-none');
+        }
+
+        // --- BLOCO DE NOTAS FINANCEIRAS ---
+        function limparNotas() {
+            const campo = document.getElementById('campoNotasFinanceiras');
+            campo.value = '';
+            localStorage.removeItem('notasFinanceirasPainel');
+            document.getElementById('statusNotas').textContent = 'Notas limpas';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Restaurar Modo Privacidade
+            const salvo = localStorage.getItem('modoPrivacidade') === 'true';
+            atualizarVisualPrivacidade(salvo);
+
+            // Restaurar e auto-salvar Bloco de Notas
+            const campoNotas = document.getElementById('campoNotasFinanceiras');
+            const statusNotas = document.getElementById('statusNotas');
+            if (campoNotas) {
+                campoNotas.value = localStorage.getItem('notasFinanceirasPainel') || '';
+                campoNotas.addEventListener('input', function() {
+                    localStorage.setItem('notasFinanceirasPainel', campoNotas.value);
+                    statusNotas.textContent = 'Salvo automaticamente ✓';
+                });
+            }
+        });
+    </script>
+
+    <!-- Script do Gráfico Futurista -->
     <script>
         const ctx = document.getElementById('graficoBalanço').getContext('2d');
         
-        // Vai buscar os totais do Django, substituindo vírgulas por pontos se necessário
         const totalDespesas = parseFloat("{{ total_despesas|default:'0'|stringformat:'f' }}".replace(',', '.'));
         const totalInvestimentos = parseFloat("{{ total_investimentos|default:'0'|stringformat:'f' }}".replace(',', '.'));
 
@@ -387,12 +1058,12 @@
                 datasets: [{
                     data: [totalDespesas, totalInvestimentos],
                     backgroundColor: [
-                        'rgba(0, 240, 255, 0.15)', // Ciano escuro transparente
-                        'rgba(255, 0, 255, 0.15)'  // Magenta escuro transparente
+                        'rgba(0, 240, 255, 0.15)',
+                        'rgba(255, 0, 255, 0.15)'
                     ],
                     borderColor: [
-                        '#00f0ff', // Néon Ciano
-                        '#ff00ff'  // Néon Magenta
+                        '#00f0ff',
+                        '#ff00ff'
                     ],
                     borderWidth: 2,
                     hoverOffset: 8
@@ -401,7 +1072,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '75%', // Deixa o anel mais fino, estilo interface sci-fi
+                cutout: '75%',
                 plugins: {
                     legend: {
                         position: 'bottom',
@@ -416,179 +1087,377 @@
         });
     </script>
 
-<!-- ================= MODAIS DE SEGURANÇA (GERADOS NO FUNDO DA PÁGINA) ================= -->
+    <!-- ================= MODAIS DE SEGURANÇA (GERADOS NO FUNDO DA PÁGINA) ================= -->
 
-<!-- Modais para Despesas -->
-{% for item in despesas %}
-<div class="modal fade" id="modalApagarDespesa{{ item.id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content futuristic-card" style="background-color: #0b0f19; border: 1px solid #00f0ff; box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);">
-            <div class="modal-header" style="border-bottom: 1px solid rgba(0, 240, 255, 0.3);">
-                <h5 class="modal-title text-neon-ciano fw-bold">Aviso de Segurança</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body text-light text-start">
-                Tem a certeza que deseja eliminar a despesa <strong>"{{ item.descricao }}"</strong> no valor de <strong class="text-danger">R$ {{ item.valor }}</strong>?
-                <br><br>
-                <small class="text-muted">Esta ação não pode ser desfeita.</small>
-            </div>
-            <div class="modal-footer" style="border-top: none;">
-                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
-                <a href="{% url 'deletar_despesa' item.id %}" class="btn btn-danger" style="box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);">Sim, Eliminar</a>
+    <!-- Modais para Despesas -->
+    {% for item in despesas %}
+    <div class="modal fade" id="modalApagarDespesa{{ item.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content futuristic-card" style="background-color: #0b0f19; border: 1px solid #00f0ff; box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(0, 240, 255, 0.3);">
+                    <h5 class="modal-title text-neon-ciano fw-bold">Aviso de Segurança</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body text-light text-start">
+                    Tem a certeza que deseja eliminar a despesa <strong>"{{ item.descricao }}"</strong> no valor de <strong class="text-danger">R$ {{ item.valor }}</strong>?
+                    <br><br>
+                    <small class="text-muted">Esta ação não pode ser desfeita.</small>
+                </div>
+                <div class="modal-footer" style="border-top: none;">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <a href="{% url 'deletar_despesa' item.id %}" class="btn btn-danger" style="box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);">Sim, Eliminar</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
-{% endfor %}
+    {% endfor %}
 
-<!-- Modais para Investimentos -->
-{% for item in investimentos %}
-<div class="modal fade" id="modalApagarInvest{{ item.id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content futuristic-card" style="background-color: #0b0f19; border: 1px solid #ff00ff; box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);">
-            <div class="modal-header" style="border-bottom: 1px solid rgba(255, 0, 255, 0.3);">
-                <h5 class="modal-title text-neon-magenta fw-bold">Aviso de Segurança</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body text-light text-start">
-                Tem a certeza que deseja eliminar o investimento em <strong>"{{ item.descricao }}"</strong> no valor de <strong class="text-danger">R$ {{ item.valor }}</strong>?
-                <br><br>
-                <small class="text-muted">Esta ação não pode ser desfeita.</small>
-            </div>
-            <div class="modal-footer" style="border-top: none;">
-                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
-                <a href="{% url 'deletar_investimento' item.id %}" class="btn btn-danger" style="box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);">Sim, Eliminar</a>
+    <!-- Modais para Investimentos -->
+    {% for item in investimentos %}
+    <div class="modal fade" id="modalApagarInvest{{ item.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content futuristic-card" style="background-color: #0b0f19; border: 1px solid #ff00ff; box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(255, 0, 255, 0.3);">
+                    <h5 class="modal-title text-neon-magenta fw-bold">Aviso de Segurança</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body text-light text-start">
+                    Tem a certeza que deseja eliminar o investimento em <strong>"{{ item.descricao }}"</strong> no valor de <strong class="text-danger">R$ {{ item.valor }}</strong>?
+                    <br><br>
+                    <small class="text-muted">Esta ação não pode ser desfeita.</small>
+                </div>
+                <div class="modal-footer" style="border-top: none;">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <a href="{% url 'deletar_investimento' item.id %}" class="btn btn-danger" style="box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);">Sim, Eliminar</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
-{% endfor %}
-<!-- ==================================================================================== -->
+    {% endfor %}
+    <!-- ==================================================================================== -->
 
     <script>
-    // --- GRÁFICOS DE BARRAS (DETALHAMENTO) ---
-    // Ler os dados do Python de forma segura
-    const labelsDespesas = {{ labels_despesas|safe }};
-    const valoresDespesas = {{ valores_despesas|safe }};
-    const labelsInvest = {{ labels_invest|safe }};
-    const valoresInvest = {{ valores_invest|safe }};
+        // --- GRÁFICOS DE BARRAS (DETALHAMENTO) ---
+        const labelsDespesas = {{ labels_despesas|safe }};
+        const valoresDespesas = {{ valores_despesas|safe }};
+        const labelsInvest = {{ labels_invest|safe }};
+        const valoresInvest = {{ valores_invest|safe }};
 
-    // Configuração base comum para não repetir código
-    const chartOptions = {
-        responsive: true,
-        indexAxis: 'y', // Isto transforma as barras verticais em horizontais!
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-            y: { ticks: { color: '#fff' }, grid: { display: false } }
+        const chartOptions = {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#fff' }, grid: { display: false } }
+            }
+        };
+
+        if (labelsDespesas.length > 0) {
+            new Chart(document.getElementById('barChartDespesas').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labelsDespesas,
+                    datasets: [{
+                        data: valoresDespesas,
+                        backgroundColor: 'rgba(0, 240, 255, 0.3)',
+                        borderColor: '#00f0ff',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: chartOptions
+            });
         }
-    };
 
-    // Renderizar Gráfico de Despesas
-    if (labelsDespesas.length > 0) {
-        new Chart(document.getElementById('barChartDespesas').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: labelsDespesas,
-                datasets: [{
-                    data: valoresDespesas,
-                    backgroundColor: 'rgba(0, 240, 255, 0.3)',
-                    borderColor: '#00f0ff',
-                    borderWidth: 1,
-                    borderRadius: 4
-                }]
-            },
-            options: chartOptions
-        });
-    }
+        if (labelsInvest.length > 0) {
+            new Chart(document.getElementById('barChartInvestimentos').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labelsInvest,
+                    datasets: [{
+                        data: valoresInvest,
+                        backgroundColor: 'rgba(255, 0, 255, 0.3)',
+                        borderColor: '#ff00ff',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: chartOptions
+            });
+        }
+    </script>
 
-    // Renderizar Gráfico de Investimentos
-    if (labelsInvest.length > 0) {
-        new Chart(document.getElementById('barChartInvestimentos').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: labelsInvest,
-                datasets: [{
-                    data: valoresInvest,
-                    backgroundColor: 'rgba(255, 0, 255, 0.3)',
-                    borderColor: '#ff00ff',
-                    borderWidth: 1,
-                    borderRadius: 4
-                }]
-            },
-            options: chartOptions
-        });
-    }
-</script>
+    <!-- Motor JavaScript do Bootstrap 5 (Necessário para Modais funcionarem) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Motor JavaScript do Bootstrap 5 (Necessário para Modais funcionarem) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ESTILO DO BOTÃO FLUTUANTE REDONDO -->
+    <style>
+        .btn-feedback-flutuante {
+            position: fixed !important;
+            bottom: 25px !important;
+            right: 25px !important;
+            width: 52px !important;
+            height: 52px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            z-index: 1050;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            background: rgba(13, 13, 26, 0.85) !important;
+            color: #ffaa00 !important;
+            border: 1px solid rgba(255, 170, 0, 0.45) !important;
+            font-size: 1.3rem !important;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(255, 170, 0, 0.12);
+        }
 
-<!-- ESTILO DO BOTÃO FLUTUANTE REDONDO -->
-<style>
-    .btn-feedback-flutuante {
-        position: fixed !important;
-        bottom: 25px !important;
-        right: 25px !important;
-        width: 52px !important;
-        height: 52px !important;
-        padding: 0 !important;
-        border-radius: 50% !important;
-        z-index: 1050;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        background: rgba(13, 13, 26, 0.85) !important;
-        color: #ffaa00 !important;
-        border: 1px solid rgba(255, 170, 0, 0.45) !important;
-        font-size: 1.3rem !important;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 0 8px rgba(255, 170, 0, 0.12);
-    }
+        .btn-feedback-flutuante:hover {
+            border-color: #ffaa00 !important;
+            background: rgba(255, 170, 0, 0.15) !important;
+            box-shadow: 0 0 18px rgba(255, 170, 0, 0.75), inset 0 0 8px rgba(255, 170, 0, 0.35);
+            transform: scale(1.08);
+        }
+    </style>
 
-    .btn-feedback-flutuante:hover {
-        border-color: #ffaa00 !important;
-        background: rgba(255, 170, 0, 0.15) !important;
-        box-shadow: 0 0 18px rgba(255, 170, 0, 0.75), inset 0 0 8px rgba(255, 170, 0, 0.35);
-        transform: scale(1.08);
-    }
-</style>
+    <!-- BOTÃO FLUTUANTE DE FEEDBACK -->
+    <button type="button" class="btn-feedback-flutuante no-print" data-bs-toggle="modal" data-bs-target="#modalFeedback" title="Enviar Feedback">
+        💬
+    </button>
 
-<!-- BOTÃO FLUTUANTE DE FEEDBACK -->
-<button type="button" class="btn-feedback-flutuante" data-bs-toggle="modal" data-bs-target="#modalFeedback" title="Enviar Feedback">
-    💬
-</button>
-
-<!-- MODAL DE FEEDBACK -->
-<div class="modal fade" id="modalFeedback" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="background: #0d0d1a; border: 1px solid #ffaa00; box-shadow: 0 0 25px rgba(255, 170, 0, 0.2);">
-            <div class="modal-header" style="border-bottom: 1px solid rgba(255, 170, 0, 0.2);">
-                <h5 class="modal-title fw-bold" style="color: #ffaa00; text-transform: uppercase;">Enviar Feedback</h5>
-                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+    <!-- MODAL DE FEEDBACK -->
+    <div class="modal fade" id="modalFeedback" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0d0d1a; border: 1px solid #ffaa00; box-shadow: 0 0 25px rgba(255, 170, 0, 0.2);">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(255, 170, 0, 0.2);">
+                    <h5 class="modal-title fw-bold" style="color: #ffaa00; text-transform: uppercase;">Enviar Feedback</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <form method="POST" action="{% url 'enviar_feedback' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <label class="form-label" style="color: #ccc; font-size: 0.9rem;">
+                            Encontrou algum erro ou tem uma sugestão de melhoria para o painel?
+                        </label>
+                        <textarea name="mensagem" rows="4" required class="form-control shadow-none"
+                                  placeholder="Escreva aqui o seu comentário..."
+                                  style="background: rgba(0, 0, 0, 0.6); color: #fff; border: 1px solid #ffaa00;"></textarea>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid rgba(255, 170, 0, 0.2);">
+                        <button type="button" class="btn btn-sm shadow-none" data-bs-dismiss="modal" style="color: #aaa;">Cancelar</button>
+                        <button type="submit" class="btn btn-sm fw-bold shadow-none"
+                                style="background: #ffaa00; color: #000; text-transform: uppercase; padding: 6px 18px;">
+                            Enviar Comentário
+                        </button>
+                    </div>
+                </form>
             </div>
-            <form method="POST" action="{% url 'enviar_feedback' %}">
-                {% csrf_token %}
-                <div class="modal-body">
-                    <label class="form-label" style="color: #ccc; font-size: 0.9rem;">
-                        Encontrou algum erro ou tem uma sugestão de melhoria para o painel?
-                    </label>
-                    <textarea name="mensagem" rows="4" required class="form-control shadow-none"
-                              placeholder="Escreva aqui o seu comentário..."
-                              style="background: rgba(0, 0, 0, 0.6); color: #fff; border: 1px solid #ffaa00;"></textarea>
-                </div>
-                <div class="modal-footer" style="border-top: 1px solid rgba(255, 170, 0, 0.2);">
-                    <button type="button" class="btn btn-sm shadow-none" data-bs-dismiss="modal" style="color: #aaa;">Cancelar</button>
-                    <button type="submit" class="btn btn-sm fw-bold shadow-none"
-                            style="background: #ffaa00; color: #000; text-transform: uppercase; padding: 6px 18px;">
-                        Enviar Comentário
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
-</div>
+
+    <!-- ================= ASSISTENTE DE I.A. FINANCEIRA ================= -->
+    <style>
+        .btn-ia-flutuante {
+            position: fixed !important;
+            bottom: 88px !important;
+            right: 25px !important;
+            width: 52px !important;
+            height: 52px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            z-index: 1050;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            background: rgba(13, 13, 26, 0.88) !important;
+            color: #00f0ff !important;
+            border: 1px solid rgba(0, 240, 255, 0.55) !important;
+            font-size: 1.35rem !important;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn-ia-flutuante:hover {
+            border-color: #00f0ff !important;
+            background: rgba(0, 240, 255, 0.16) !important;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.8), inset 0 0 8px rgba(0, 240, 255, 0.35);
+            transform: scale(1.08);
+        }
+
+        .ia-chat-box {
+            height: 340px;
+            overflow-y: auto;
+            padding: 12px;
+            background: rgba(5, 5, 12, 0.8);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ia-msg {
+            max-width: 85%;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 0.96rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .ia-msg-bot {
+            align-self: flex-start;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            color: #e6faff;
+        }
+
+        .ia-msg-user {
+            align-self: flex-end;
+            background: rgba(255, 170, 0, 0.15);
+            border: 1px solid rgba(255, 170, 0, 0.5);
+            color: #fff3d6;
+        }
+
+        .ia-sugestao-btn {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            color: #00f0ff;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ia-sugestao-btn:hover {
+            background: #00f0ff;
+            color: #000;
+        }
+    </style>
+
+    <!-- BOTÃO FLUTUANTE DA I.A. -->
+    <button type="button" class="btn-ia-flutuante no-print" data-bs-toggle="modal" data-bs-target="#modalAssistenteIA" title="Assistente Financeiro IA">
+        🤖
+    </button>
+
+    <!-- MODAL DO ASSISTENTE DE I.A. -->
+    <div class="modal fade" id="modalAssistenteIA" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0d0d1a; border: 1px solid #00f0ff; box-shadow: 0 0 28px rgba(0, 240, 255, 0.25);">
+                <div class="modal-header py-2" style="border-bottom: 1px solid rgba(0, 240, 255, 0.25);">
+                    <h5 class="modal-title fw-bold text-neon-ciano text-uppercase m-0">🤖 Assistente Financeiro IA</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Atalhos rápidos de perguntas -->
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Analise meus gastos deste mês e diga onde posso melhorar.')">Analisar mês</button>
+                        <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Como está meu orçamento e quanto ainda posso gastar?')">Meu orçamento</button>
+                        <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Me dê dicas práticas para aumentar meus investimentos.')">Dicas de investimento</button>
+                    </div>
+
+                    <!-- Histórico da conversa -->
+                    <div id="iaChatBox" class="ia-chat-box mb-3">
+                        <div class="ia-msg ia-msg-bot">
+                            Olá! Sou seu assistente financeiro. Já tenho acesso ao resumo do período <strong>{{ mes_atual }}/{{ ano_atual }}</strong>. Como posso ajudar hoje?
+                        </div>
+                    </div>
+
+                    <!-- Campo de envio -->
+                    <form id="formAssistenteIA" class="d-flex gap-2" onsubmit="enviarMensagemIA(event)">
+                        <input type="text" id="inputMensagemIA" class="form-control shadow-none m-0"
+                               placeholder="Pergunte sobre seus gastos ou investimentos..."
+                               autocomplete="off" required
+                               style="background: rgba(0,0,0,0.65); color: #fff; border: 1px solid #00f0ff;">
+                        <button type="submit" id="btnEnviarIA" class="btn-ciano px-3" style="white-space: nowrap;">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatarTextoIA(texto) {
+            const seguro = texto
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return seguro
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function adicionarMensagemIA(conteudo, tipo, ehHtml = false) {
+            const box = document.getElementById('iaChatBox');
+            const div = document.createElement('div');
+            div.className = 'ia-msg ' + (tipo === 'user' ? 'ia-msg-user' : 'ia-msg-bot');
+            if (ehHtml) {
+                div.innerHTML = conteudo;
+            } else {
+                div.textContent = conteudo;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return div;
+        }
+
+        function usarSugestaoIA(texto) {
+            document.getElementById('inputMensagemIA').value = texto;
+            document.getElementById('formAssistenteIA').requestSubmit();
+        }
+
+        async function enviarMensagemIA(event) {
+            event.preventDefault();
+            const input = document.getElementById('inputMensagemIA');
+            const btn = document.getElementById('btnEnviarIA');
+            const mensagem = input.value.trim();
+            if (!mensagem) return;
+
+            adicionarMensagemIA(mensagem, 'user');
+            input.value = '';
+            input.disabled = true;
+            btn.disabled = true;
+
+            const carregando = adicionarMensagemIA('Analisando seus dados...', 'bot');
+
+            try {
+                const response = await fetch("{% url 'assistente_ia' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        mensagem: mensagem,
+                        mes: {{ mes_atual }},
+                        ano: {{ ano_atual }}
+                    })
+                });
+
+                const data = await response.json();
+                carregando.remove();
+
+                if (response.ok && data.resposta) {
+                    adicionarMensagemIA(formatarTextoIA(data.resposta), 'bot', true);
+                } else {
+                    adicionarMensagemIA(data.erro || 'Ocorreu um erro ao consultar a I.A.', 'bot');
+                }
+            } catch (erro) {
+                carregando.remove();
+                adicionarMensagemIA('Falha de conexão com o servidor. Tente novamente.', 'bot');
+            } finally {
+                input.disabled = false;
+                btn.disabled = false;
+                input.focus();
+            }
+        }
+    </script>
 
 </body>
 </html>

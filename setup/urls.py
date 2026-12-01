@@ -18,5 +18,6 @@ urlpatterns = [
     path('deletar-despesa/<int:id>/', views.deletar_despesa, name='deletar_despesa'),
     path('deletar-investimento/<int:id>/', views.deletar_investimento, name='deletar_investimento'),
     path('definir-orcamento/', views.definir_orcamento, name='definir_orcamento'),
-    path('exportar-csv/', views.exportar_csv, name='exportar_csv'),    
+    path('exportar-csv/', views.exportar_csv, name='exportar_csv'),
+    path('assistente-ia/', views.assistente_ia, name='assistente_ia'),    
 ]
