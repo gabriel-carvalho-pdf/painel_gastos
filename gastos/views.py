@@ -23,6 +23,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 from django.http import JsonResponse
+from decimal import Decimal, InvalidOperation
 
 
 
@@ -282,14 +283,16 @@ def assistente_ia(request):
         pergunta = dados.get('mensagem', '').strip()
         mes = int(dados.get('mes', datetime.now().month))
         ano = int(dados.get('ano', datetime.now().year))
+        historico = dados.get('historico', [])
     except (ValueError, TypeError, json.JSONDecodeError):
         return JsonResponse({'erro': 'Dados inválidos.'}, status=400)
 
     if not pergunta:
         return JsonResponse({'erro': 'Digite uma pergunta.'}, status=400)
 
-    despesas = Despesa.objects.filter(usuario=request.user, data__month=mes, data__year=ano)
-    investimentos = Investimento.objects.filter(usuario=request.user, data__month=mes, data__year=ano)
+    hoje = datetime.now().date()
+    despesas = Despesa.objects.filter(usuario=request.user, data__month=mes, data__year=ano).order_by('-data', '-id')
+    investimentos = Investimento.objects.filter(usuario=request.user, data__month=mes, data__year=ano).order_by('-data', '-id')
 
     total_despesas = float(despesas.aggregate(Sum('valor'))['valor__sum'] or 0)
     total_investimentos = float(investimentos.aggregate(Sum('valor'))['valor__sum'] or 0)
@@ -297,30 +300,67 @@ def assistente_ia(request):
     perfil_usuario, _ = Perfil.objects.get_or_create(usuario=request.user)
     limite_orcamento = float(perfil_usuario.orcamento_mensal)
 
-    top_despesas = list(
-        despesas.values('descricao').annotate(total=Sum('valor')).order_by('-total')[:5]
-    )
-    top_invest = list(
-        investimentos.values('descricao').annotate(total=Sum('valor')).order_by('-total')[:5]
-    )
+    lista_despesas = '\n'.join([
+        f"  - ID {d.id} | {d.descricao} | R$ {float(d.valor):.2f} | {d.data.strftime('%Y-%m-%d')}"
+        for d in despesas[:30]
+    ]) or '  Nenhuma registrada neste período.'
 
-    resumo_despesas = ', '.join([f"{d['descricao']} (R$ {float(d['total']):.2f})" for d in top_despesas]) or 'Nenhuma'
-    resumo_invest = ', '.join([f"{i['descricao']} (R$ {float(i['total']):.2f})" for i in top_invest]) or 'Nenhum'
+    lista_investimentos = '\n'.join([
+        f"  - ID {i.id} | {i.descricao} | R$ {float(i.valor):.2f} | {i.data.strftime('%Y-%m-%d')}"
+        for i in investimentos[:30]
+    ]) or '  Nenhum registrado neste período.'
+
+    historico_formatado = ''
+    if isinstance(historico, list) and historico:
+        linhas_hist = []
+        for item in historico[-8:]:
+            papel = 'Usuário' if item.get('role') == 'user' else 'Assistente'
+            texto_hist = str(item.get('text', '')).strip()
+            if texto_hist:
+                linhas_hist.append(f"{papel}: {texto_hist}")
+        if linhas_hist:
+            historico_formatado = "Histórico recente da conversa:\n" + '\n'.join(linhas_hist) + "\n\n"
 
     prompt_sistema = (
-        "Você é um assistente financeiro inteligente integrado a um painel de controle pessoal. "
-        "Responda sempre em português do Brasil, de forma clara, direta, amigável e prática. "
-        "Use parágrafos curtos ou tópicos simples. "
+        "Você é um assistente financeiro inteligente integrado a um painel de controle pessoal.\n"
+        "Você pode: (1) responder dúvidas e analisar finanças, (2) registrar novas despesas ou investimentos, "
+        "e (3) atualizar despesas ou investimentos existentes.\n"
+        "Responda SEMPRE em português do Brasil, de forma clara, direta e amigável.\n"
         "Foque em finanças pessoais, orçamento, economia e educação sobre investimentos "
-        "(sem recomendar compra ou venda de ativos específicos). "
-        "Se o usuário perguntar algo fora de finanças, redirecione educadamente para o tema.\n\n"
-        f"Resumo do usuário no período {mes:02d}/{ano}:\n"
-        f"- Total de despesas: R$ {total_despesas:.2f}\n"
+        "(sem recomendar compra ou venda de ativos específicos).\n\n"
+        "REGRAS OBRIGATÓRIAS DE SEGURANÇA E CLAREZA:\n"
+        "1. Responda EXCLUSIVAMENTE com um objeto JSON válido neste formato exato:\n"
+        "{\n"
+        '  "acao": "responder" | "criar_despesa" | "criar_investimento" | "atualizar_despesa" | "atualizar_investimento",\n'
+        '  "resposta": "Mensagem amigável para exibir ao usuário",\n'
+        '  "dados": {\n'
+        '    "id": null,\n'
+        '    "descricao": null,\n'
+        '    "valor": null,\n'
+        '    "data": null\n'
+        "  }\n"
+        "}\n"
+        "2. Para CRIAR despesa ou investimento: você PRECISA ter com clareza o tipo (despesa ou investimento), "
+        "a 'descricao' e o 'valor' (número maior que zero). Se faltar qualquer um desses dados ou estiver vago "
+        "(ex: 'gastei 50 reais' sem dizer com o quê, ou 'gastei no mercado' sem valor, ou 'coloquei 200' sem dizer se é gasto ou investimento), "
+        'use "acao": "responder" e pergunte educadamente o que falta.\n'
+        f"3. Se o usuário não informar a data ao criar, use a data de hoje: {hoje.strftime('%Y-%m-%d')}. "
+        "Datas devem estar sempre no formato YYYY-MM-DD.\n"
+        "4. Para ATUALIZAR despesa ou investimento: você PRECISA identificar com certeza o 'id' exato na lista abaixo "
+        "e saber o que alterar (descricao, valor e/ou data). Se houver mais de um registro parecido (ex: dois 'Mercado') "
+        "ou se não ficar claro qual item alterar, NÃO chute o ID: use \"acao\": \"responder\", liste as opções encontradas "
+        "com data e valor, e pergunte qual delas o usuário deseja atualizar.\n"
+        "5. Em atualizações, preencha em 'dados' apenas o 'id' e os campos que vão mudar (deixe os demais como null).\n"
+        "6. Se o usuário apenas fizer uma pergunta ou pedir análise, use \"acao\": \"responder\".\n\n"
+        f"Data de hoje: {hoje.strftime('%Y-%m-%d')}\n"
+        f"Período exibido no painel: {mes:02d}/{ano}\n"
+        f"- Total de despesas no período: R$ {total_despesas:.2f}\n"
         f"- Limite de orçamento mensal: R$ {limite_orcamento:.2f}\n"
-        f"- Principais despesas: {resumo_despesas}\n"
-        f"- Total investido no mês: R$ {total_investimentos:.2f}\n"
-        f"- Principais investimentos: {resumo_invest}\n\n"
-        f"Pergunta do usuário: {pergunta}"
+        f"- Total investido no período: R$ {total_investimentos:.2f}\n\n"
+        f"Despesas do período (use estes IDs para atualizar):\n{lista_despesas}\n\n"
+        f"Investimentos do período (use estes IDs para atualizar):\n{lista_investimentos}\n\n"
+        f"{historico_formatado}"
+        f"Mensagem atual do usuário: {pergunta}"
     )
 
     def descobrir_modelos():
@@ -346,7 +386,6 @@ def assistente_ia(request):
                     and 'tts' not in low
                 ):
                     candidatos.append(nome)
-            # Prioriza modelos 'lite' (mais rápidos e menos congestionados)
             candidatos.sort(key=lambda x: ('lite' not in x.lower(), x))
             return candidatos
         except Exception:
@@ -355,7 +394,11 @@ def assistente_ia(request):
     def chamar_gemini(nome_modelo):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{nome_modelo}:generateContent"
         payload = json.dumps({
-            "contents": [{"parts": [{"text": prompt_sistema}]}]
+            "contents": [{"parts": [{"text": prompt_sistema}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "temperature": 0.2
+            }
         }).encode('utf-8')
         req = urllib.request.Request(
             url,
@@ -366,20 +409,37 @@ def assistente_ia(request):
             },
             method="POST"
         )
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode('utf-8'))
+
+    def converter_valor(val):
+        if val is None or val == '':
+            return None
+        try:
+            numero = Decimal(str(val).replace('R$', '').replace(' ', '').replace(',', '.'))
+            return numero if numero > 0 else None
+        except InvalidOperation:
+            return None
+
+    def converter_data(data_str):
+        if not data_str:
+            return None
+        try:
+            return datetime.strptime(str(data_str).strip(), '%Y-%m-%d').date()
+        except ValueError:
+            return None
 
     modelos_para_testar = ["gemini-flash-lite-latest", "gemini-flash-latest"]
     ultimo_codigo = None
+    texto_bruto = None
 
     try:
-        # Primeiro tenta os atalhos padrão; se falharem, busca a lista da conta
         for etapa in range(2):
             for modelo in modelos_para_testar:
                 try:
                     resultado = chamar_gemini(modelo)
-                    texto = resultado['candidates'][0]['content']['parts'][0]['text']
-                    return JsonResponse({'resposta': texto})
+                    texto_bruto = resultado['candidates'][0]['content']['parts'][0]['text']
+                    break
                 except urllib.error.HTTPError as e:
                     ultimo_codigo = e.code
                     detalhe = e.read().decode('utf-8', errors='ignore')
@@ -387,6 +447,12 @@ def assistente_ia(request):
                     if e.code in (404, 503, 429):
                         continue
                     return JsonResponse({'erro': f'Erro na API da I.A. (código {e.code}).'}, status=502)
+                except (TimeoutError, urllib.error.URLError) as e:
+                    print(f"AVISO TIMEOUT GEMINI [{modelo}]: {e}")
+                    continue
+
+            if texto_bruto is not None:
+                break
 
             if etapa == 0:
                 extras = [m for m in descobrir_modelos() if m not in modelos_para_testar]
@@ -394,11 +460,104 @@ def assistente_ia(request):
                     break
                 modelos_para_testar = extras[:4]
 
-        if ultimo_codigo == 503:
-            return JsonResponse({'erro': 'Os servidores da I.A. estão com alta demanda agora. Tente novamente em alguns segundos.'}, status=503)
-        if ultimo_codigo == 429:
-            return JsonResponse({'erro': 'Limite temporário da I.A. atingido. Tente novamente em instantes.'}, status=429)
-        return JsonResponse({'erro': 'Não foi possível obter resposta da I.A. agora. Tente novamente.'}, status=502)
+        if texto_bruto is None:
+            if ultimo_codigo == 503:
+                return JsonResponse({'erro': 'Os servidores da I.A. estão com alta demanda agora. Tente novamente em alguns segundos.'}, status=503)
+            if ultimo_codigo == 429:
+                return JsonResponse({'erro': 'Limite temporário da I.A. atingido. Tente novamente em instantes.'}, status=429)
+            return JsonResponse({'erro': 'Não foi possível obter resposta da I.A. agora. Tente novamente.'}, status=502)
+
+        # Limpa possíveis marcações ```json ... ``` antes de interpretar
+        texto_limpo = texto_bruto.strip()
+        if texto_limpo.startswith('```'):
+            texto_limpo = texto_limpo.split('\n', 1)[-1]
+            if texto_limpo.endswith('```'):
+                texto_limpo = texto_limpo[:-3].strip()
+
+        try:
+            comando = json.loads(texto_limpo)
+        except json.JSONDecodeError:
+            return JsonResponse({'resposta': texto_bruto, 'atualizou_dados': False})
+
+        acao = comando.get('acao', 'responder')
+        resposta_ia = comando.get('resposta', '').strip()
+        campos = comando.get('dados') or {}
+
+        # --- EXECUTA AÇÃO NO BANCO COM VALIDAÇÃO DO DJANGO ---
+        if acao in ('criar_despesa', 'criar_investimento'):
+            descricao = str(campos.get('descricao') or '').strip()
+            valor = converter_valor(campos.get('valor'))
+            data_reg = converter_data(campos.get('data')) or hoje
+
+            if not descricao or valor is None:
+                return JsonResponse({
+                    'resposta': resposta_ia or 'Para registrar, preciso que você informe a descrição e um valor válido.',
+                    'atualizou_dados': False
+                })
+
+            Modelo = Despesa if acao == 'criar_despesa' else Investimento
+            tipo_label = 'Despesa' if acao == 'criar_despesa' else 'Investimento'
+            Modelo.objects.create(
+                usuario=request.user,
+                descricao=descricao,
+                valor=valor,
+                data=data_reg
+            )
+            confirmacao = resposta_ia or (
+                f"{tipo_label} **{descricao}** no valor de **R$ {valor:.2f}** "
+                f"({data_reg.strftime('%d/%m/%Y')}) registrado com sucesso!"
+            )
+            return JsonResponse({'resposta': confirmacao, 'atualizou_dados': True})
+
+        if acao in ('atualizar_despesa', 'atualizar_investimento'):
+            item_id = campos.get('id')
+            Modelo = Despesa if acao == 'atualizar_despesa' else Investimento
+            tipo_label = 'Despesa' if acao == 'atualizar_despesa' else 'Investimento'
+
+            try:
+                item_id = int(item_id)
+            except (TypeError, ValueError):
+                return JsonResponse({
+                    'resposta': resposta_ia or 'Não consegui identificar qual registro alterar. Pode informar o nome e a data dele?',
+                    'atualizou_dados': False
+                })
+
+            registro = Modelo.objects.filter(id=item_id, usuario=request.user).first()
+            if not registro:
+                return JsonResponse({
+                    'resposta': f'Não encontrei esse registro na sua conta para o período selecionado. Pode confirmar o nome e a data?',
+                    'atualizou_dados': False
+                })
+
+            alterou = False
+            nova_desc = str(campos.get('descricao') or '').strip()
+            novo_valor = converter_valor(campos.get('valor'))
+            nova_data = converter_data(campos.get('data'))
+
+            if nova_desc:
+                registro.descricao = nova_desc
+                alterou = True
+            if novo_valor is not None:
+                registro.valor = novo_valor
+                alterou = True
+            if nova_data is not None:
+                registro.data = nova_data
+                alterou = True
+
+            if not alterou:
+                return JsonResponse({
+                    'resposta': resposta_ia or 'O que exatamente você gostaria de alterar nesse registro (descrição, valor ou data)?',
+                    'atualizou_dados': False
+                })
+
+            registro.save()
+            confirmacao = resposta_ia or (
+                f"{tipo_label} atualizado para **{registro.descricao}** — "
+                f"**R$ {float(registro.valor):.2f}** ({registro.data.strftime('%d/%m/%Y')})."
+            )
+            return JsonResponse({'resposta': confirmacao, 'atualizou_dados': True})
+
+        return JsonResponse({'resposta': resposta_ia or 'Como posso ajudar com suas finanças?', 'atualizou_dados': False})
 
     except Exception as e:
         print(f"ERRO INTERNO GEMINI: {e}")

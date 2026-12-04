@@ -1353,24 +1353,37 @@
                     <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
                 <div class="modal-body">
-                    <!-- Atalhos rápidos de perguntas -->
+                    <!-- Atalhos rápidos -->
                     <div class="d-flex flex-wrap gap-1 mb-2">
                         <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Analise meus gastos deste mês e diga onde posso melhorar.')">Analisar mês</button>
                         <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Como está meu orçamento e quanto ainda posso gastar?')">Meu orçamento</button>
-                        <button type="button" class="ia-sugestao-btn" onclick="usarSugestaoIA('Me dê dicas práticas para aumentar meus investimentos.')">Dicas de investimento</button>
+                        <button type="button" class="ia-sugestao-btn" onclick="preencherExemploIA('Registrar despesa de R$ ')">+ Despesa</button>
+                        <button type="button" class="ia-sugestao-btn" onclick="preencherExemploIA('Registrar investimento de R$ ')">+ Investimento</button>
                     </div>
 
                     <!-- Histórico da conversa -->
                     <div id="iaChatBox" class="ia-chat-box mb-3">
                         <div class="ia-msg ia-msg-bot">
-                            Olá! Sou seu assistente financeiro. Já tenho acesso ao resumo do período <strong>{{ mes_atual }}/{{ ano_atual }}</strong>. Como posso ajudar hoje?
+                            Olá! Sou seu assistente financeiro do período <strong>{{ mes_atual }}/{{ ano_atual }}</strong>.<br>
+                            Você pode tirar dúvidas ou pedir para eu <strong>registrar</strong> e <strong>atualizar</strong> despesas e investimentos (ex: <em>"gastei 65 no mercado hoje"</em>).
                         </div>
+                    </div>
+
+                    <!-- Aviso de dados atualizados -->
+                    <div id="iaAvisoAtualizacao" class="d-none justify-content-between align-items-center mb-2 px-2 py-1"
+                         style="background: rgba(0, 255, 136, 0.12); border: 1px solid #00ff88; border-radius: 6px; font-size: 0.85rem; color: #00ff88;">
+                        <span>✓ Alteração salva no painel!</span>
+                        <button type="button" class="btn btn-sm py-0 px-2 fw-bold"
+                                style="background: #00ff88; color: #000; font-size: 0.78rem; text-transform: uppercase;"
+                                onclick="window.location.reload()">
+                            Atualizar tela
+                        </button>
                     </div>
 
                     <!-- Campo de envio -->
                     <form id="formAssistenteIA" class="d-flex gap-2" onsubmit="enviarMensagemIA(event)">
                         <input type="text" id="inputMensagemIA" class="form-control shadow-none m-0"
-                               placeholder="Pergunte sobre seus gastos ou investimentos..."
+                               placeholder="Pergunte ou peça para registrar/alterar..."
                                autocomplete="off" required
                                style="background: rgba(0,0,0,0.65); color: #fff; border: 1px solid #00f0ff;">
                         <button type="submit" id="btnEnviarIA" class="btn-ciano px-3" style="white-space: nowrap;">
@@ -1383,6 +1396,9 @@
     </div>
 
     <script>
+        let historicoIA = [];
+        let houveAlteracaoIA = false;
+
         function formatarTextoIA(texto) {
             const seguro = texto
                 .replace(/&/g, '&amp;')
@@ -1412,6 +1428,12 @@
             document.getElementById('formAssistenteIA').requestSubmit();
         }
 
+        function preencherExemploIA(prefixo) {
+            const input = document.getElementById('inputMensagemIA');
+            input.value = prefixo;
+            input.focus();
+        }
+
         async function enviarMensagemIA(event) {
             event.preventDefault();
             const input = document.getElementById('inputMensagemIA');
@@ -1420,11 +1442,14 @@
             if (!mensagem) return;
 
             adicionarMensagemIA(mensagem, 'user');
+            const historicoParaEnviar = historicoIA.slice(-8);
+            historicoIA.push({ role: 'user', text: mensagem });
+
             input.value = '';
             input.disabled = true;
             btn.disabled = true;
 
-            const carregando = adicionarMensagemIA('Analisando seus dados...', 'bot');
+            const carregando = adicionarMensagemIA('Analisando...', 'bot');
 
             try {
                 const response = await fetch("{% url 'assistente_ia' %}", {
@@ -1436,7 +1461,8 @@
                     body: JSON.stringify({
                         mensagem: mensagem,
                         mes: {{ mes_atual }},
-                        ano: {{ ano_atual }}
+                        ano: {{ ano_atual }},
+                        historico: historicoParaEnviar
                     })
                 });
 
@@ -1445,6 +1471,14 @@
 
                 if (response.ok && data.resposta) {
                     adicionarMensagemIA(formatarTextoIA(data.resposta), 'bot', true);
+                    historicoIA.push({ role: 'model', text: data.resposta });
+
+                    if (data.atualizou_dados) {
+                        houveAlteracaoIA = true;
+                        const aviso = document.getElementById('iaAvisoAtualizacao');
+                        aviso.classList.remove('d-none');
+                        aviso.classList.add('d-flex');
+                    }
                 } else {
                     adicionarMensagemIA(data.erro || 'Ocorreu um erro ao consultar a I.A.', 'bot');
                 }
@@ -1457,7 +1491,19 @@
                 input.focus();
             }
         }
-    </script>
 
+        // Recarrega o painel ao fechar o modal se houve registro ou alteração
+        document.addEventListener('DOMContentLoaded', function() {
+            const modalIA = document.getElementById('modalAssistenteIA');
+            if (modalIA) {
+                modalIA.addEventListener('hidden.bs.modal', function() {
+                    if (houveAlteracaoIA) {
+                        window.location.reload();
+                    }
+                });
+            }
+        });
+    </script>
+    
 </body>
 </html>
