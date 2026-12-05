@@ -7,6 +7,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
@@ -438,6 +439,17 @@
                 <span id="textoPrivacidade">👁️ Modo Privacidade</span>
                 <span id="statusPrivacidade" style="font-size: 0.75rem; opacity: 0.85;">OFF</span>
             </button>
+        </div>
+
+        <!-- Visual / Temas -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Visual do Painel</div>
+            <div class="tema-grid">
+                <button type="button" class="tema-btn" data-tema-opcao="neon" onclick="aplicarTema('neon')">⚡ Neon</button>
+                <button type="button" class="tema-btn" data-tema-opcao="minimal" onclick="aplicarTema('minimal')">🤍 Minimal</button>
+                <button type="button" class="tema-btn" data-tema-opcao="editorial" onclick="aplicarTema('editorial')">🌿 Editorial</button>
+                <button type="button" class="tema-btn" data-tema-opcao="retro" onclick="aplicarTema('retro')">🕹️ Retrô</button>
+            </div>
         </div>
 
         <!-- Rodapé: Conta -->
@@ -1051,8 +1063,8 @@
         const totalDespesas = parseFloat("{{ total_despesas|default:'0'|stringformat:'f' }}".replace(',', '.'));
         const totalInvestimentos = parseFloat("{{ total_investimentos|default:'0'|stringformat:'f' }}".replace(',', '.'));
 
-        new Chart(ctx, {
-            type: 'doughnut',
+        window.chartBalanco = new Chart(ctx, {
+           type: 'doughnut',
             data: {
                 labels: ['Despesas', 'Investimentos'],
                 datasets: [{
@@ -1154,7 +1166,7 @@
         };
 
         if (labelsDespesas.length > 0) {
-            new Chart(document.getElementById('barChartDespesas').getContext('2d'), {
+            window.chartDespesas = new Chart(document.getElementById('barChartDespesas').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: labelsDespesas,
@@ -1171,7 +1183,7 @@
         }
 
         if (labelsInvest.length > 0) {
-            new Chart(document.getElementById('barChartInvestimentos').getContext('2d'), {
+            window.chartInvestimentos = new Chart(document.getElementById('barChartInvestimentos').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: labelsInvest,
@@ -1504,6 +1516,622 @@
             }
         });
     </script>
-    
+    <!-- ================= SISTEMA DE TEMAS VISUAIS ================= -->
+    <style>
+        /* Grade dos botões de tema no menu lateral */
+        .tema-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .tema-btn {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            color: #00f0ff;
+            border-radius: 6px;
+            padding: 8px 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .tema-btn:hover,
+        .tema-btn.ativo {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+        }
+
+        @media screen {
+            /* =========================================================
+               TEMA 2: MINIMALISTA CLEAN (CLARO / FINTECH)
+               ========================================================= */
+            body[data-theme="minimal"] {
+                background-color: #f4f6f9 !important;
+                background-image: none !important;
+                color: #0f172a !important;
+                font-family: 'Inter', sans-serif !important;
+            }
+            body[data-theme="minimal"] h2 {
+                color: #0f172a !important;
+                text-shadow: none !important;
+                text-transform: none !important;
+                letter-spacing: -0.5px !important;
+            }
+            body[data-theme="minimal"] .futuristic-card {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 12px !important;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+            }
+            body[data-theme="minimal"] .card-gastos { border-top: 3px solid #e11d48 !important; }
+            body[data-theme="minimal"] .card-invest { border-top: 3px solid #4f46e5 !important; }
+            body[data-theme="minimal"] .text-neon-ciano { color: #e11d48 !important; text-shadow: none !important; }
+            body[data-theme="minimal"] .text-neon-magenta { color: #4f46e5 !important; text-shadow: none !important; }
+            body[data-theme="minimal"] .valor-gasto { color: #be123c !important; text-shadow: none !important; }
+            body[data-theme="minimal"] .valor-invest { color: #4338ca !important; text-shadow: none !important; }
+            body[data-theme="minimal"] .text-white { color: #0f172a !important; }
+            body[data-theme="minimal"] .text-light { color: #334155 !important; }
+
+            body[data-theme="minimal"] .btn-ciano {
+                background: #e11d48 !important; border: 1px solid #e11d48 !important; color: #fff !important; border-radius: 8px;
+            }
+            body[data-theme="minimal"] .btn-ciano:hover {
+                background: #be123c !important; color: #fff !important; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25) !important;
+            }
+            body[data-theme="minimal"] .btn-magenta {
+                background: #4f46e5 !important; border: 1px solid #4f46e5 !important; color: #fff !important; border-radius: 8px;
+            }
+            body[data-theme="minimal"] .btn-magenta:hover {
+                background: #4338ca !important; color: #fff !important; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+            }
+            body[data-theme="minimal"] .btn-editar {
+                border: 1px solid #cbd5e1 !important; color: #334155 !important; background: #f8fafc !important; border-radius: 6px;
+            }
+            body[data-theme="minimal"] .btn-editar:hover {
+                background: #e2e8f0 !important; color: #0f172a !important; box-shadow: none !important;
+            }
+            body[data-theme="minimal"] .btn-apagar {
+                border: 1px solid #fecdd3 !important; color: #e11d48 !important; background: #fff1f2 !important; border-radius: 6px;
+            }
+            body[data-theme="minimal"] .btn-apagar:hover {
+                background: #e11d48 !important; color: #fff !important; box-shadow: none !important;
+            }
+            body[data-theme="minimal"] .btn-outline-light {
+                color: #0f172a !important; border-color: #cbd5e1 !important; background: #fff !important;
+            }
+            body[data-theme="minimal"] .btn-outline-light:hover {
+                background: #0f172a !important; color: #fff !important;
+            }
+
+            body[data-theme="minimal"] input,
+            body[data-theme="minimal"] select,
+            body[data-theme="minimal"] textarea,
+            body[data-theme="minimal"] .form-control,
+            body[data-theme="minimal"] .form-select {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+            }
+            body[data-theme="minimal"] .input-group { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important; }
+            body[data-theme="minimal"] .input-group .form-control { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+            body[data-theme="minimal"] .input-group .btn {
+                background: #0f172a !important; color: #fff !important; border-color: #0f172a !important;
+            }
+            body[data-theme="minimal"] label { color: #475569 !important; font-weight: 600; }
+
+            body[data-theme="minimal"] .table,
+            body[data-theme="minimal"] .table-dark {
+                --bs-table-color: #1e293b;
+                --bs-table-bg: transparent;
+                --bs-table-border-color: #e2e8f0;
+                --bs-table-hover-bg: #f8fafc;
+                --bs-table-hover-color: #0f172a;
+                color: #1e293b !important;
+            }
+            body[data-theme="minimal"] .table td { border-bottom: 1px solid #e2e8f0 !important; color: #1e293b !important; }
+            body[data-theme="minimal"] .table thead tr th { color: #64748b !important; border-bottom: 2px solid #e2e8f0 !important; }
+            body[data-theme="minimal"] .table-hover tbody tr:hover td { background-color: #f8fafc !important; color: #0f172a !important; }
+
+            body[data-theme="minimal"] .progress-neon { background: #e2e8f0 !important; border: none !important; }
+            body[data-theme="minimal"] .bar-safe { background: #2563eb !important; box-shadow: none !important; }
+            body[data-theme="minimal"] .bar-danger { background: #e11d48 !important; box-shadow: none !important; }
+            body[data-theme="minimal"] .pagination {
+                background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+            }
+            body[data-theme="minimal"] .pagination .page-link { color: #334155 !important; }
+
+            /* Sidebar Minimalista */
+            body[data-theme="minimal"] .btn-menu-trigger {
+                background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
+            }
+            body[data-theme="minimal"] .btn-menu-trigger:hover { background: #0f172a !important; color: #fff !important; }
+            body[data-theme="minimal"] .sidebar-neon {
+                background: #ffffff !important; border-right: 1px solid #e2e8f0 !important; box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08) !important;
+            }
+            body[data-theme="minimal"] .sidebar-header { border-bottom-color: #e2e8f0 !important; }
+            body[data-theme="minimal"] .sidebar-header div { color: #0f172a !important; }
+            body[data-theme="minimal"] .sidebar-header span { color: #2563eb !important; }
+            body[data-theme="minimal"] .btn-fechar-sidebar { border-color: #cbd5e1 !important; color: #475569 !important; }
+            body[data-theme="minimal"] .btn-fechar-sidebar:hover { background: #0f172a !important; color: #fff !important; box-shadow: none !important; }
+            body[data-theme="minimal"] .sidebar-item {
+                background: #f8fafc !important; border: 1px solid #e2e8f0 !important; color: #1e293b !important; text-transform: none !important; letter-spacing: 0 !important;
+            }
+            body[data-theme="minimal"] .sidebar-item:hover,
+            body[data-theme="minimal"] .sidebar-item.ativo {
+                background: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; box-shadow: none !important;
+            }
+            body[data-theme="minimal"] .tema-btn {
+                background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #334155 !important;
+            }
+            body[data-theme="minimal"] .tema-btn:hover,
+            body[data-theme="minimal"] .tema-btn.ativo {
+                background: #0f172a !important; color: #fff !important; border-color: #0f172a !important; box-shadow: none !important;
+            }
+
+            /* Modais, Calculadora e Chat IA Minimalista */
+            body[data-theme="minimal"] .modal-content {
+                background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14) !important;
+            }
+            body[data-theme="minimal"] .modal-header,
+            body[data-theme="minimal"] .modal-footer { border-color: #e2e8f0 !important; }
+            body[data-theme="minimal"] .modal-title { color: #0f172a !important; text-shadow: none !important; }
+            body[data-theme="minimal"] .btn-close-white { filter: none !important; }
+            body[data-theme="minimal"] .calc-display {
+                background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; box-shadow: none !important;
+            }
+            body[data-theme="minimal"] .calc-btn {
+                background: #f8fafc !important; border-color: #e2e8f0 !important; color: #0f172a !important; font-family: 'Inter', sans-serif !important;
+            }
+            body[data-theme="minimal"] .calc-btn-equal { background: #2563eb !important; color: #fff !important; border-color: #2563eb !important; }
+            body[data-theme="minimal"] .juros-resultado-box { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+            body[data-theme="minimal"] .btn-ia-flutuante {
+                background: #2563eb !important; color: #fff !important; border-color: #2563eb !important; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+            }
+            body[data-theme="minimal"] .btn-feedback-flutuante {
+                background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+            }
+            body[data-theme="minimal"] .ia-chat-box { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+            body[data-theme="minimal"] .ia-msg-bot { background: #ffffff !important; border-color: #e2e8f0 !important; color: #1e293b !important; }
+            body[data-theme="minimal"] .ia-msg-user { background: #2563eb !important; border-color: #2563eb !important; color: #ffffff !important; }
+            body[data-theme="minimal"] .ia-sugestao-btn { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
+            body[data-theme="minimal"] .ia-sugestao-btn:hover { background: #2563eb !important; color: #fff !important; }
+
+
+            /* =========================================================
+               TEMA 3: EDITORIAL ORGÂNICO (PAPEL CREME / TERROSO)
+               ========================================================= */
+            body[data-theme="editorial"] {
+                background-color: #f5f0e6 !important;
+                background-image: none !important;
+                color: #2c241b !important;
+                font-family: 'DM Sans', sans-serif !important;
+            }
+            body[data-theme="editorial"] h2,
+            body[data-theme="editorial"] h3,
+            body[data-theme="editorial"] h4,
+            body[data-theme="editorial"] h5,
+            body[data-theme="editorial"] h6 {
+                font-family: 'Playfair Display', serif !important;
+                color: #2c241b !important;
+                text-shadow: none !important;
+                text-transform: none !important;
+                letter-spacing: 0 !important;
+            }
+            body[data-theme="editorial"] .futuristic-card {
+                background: #fcfaf5 !important;
+                backdrop-filter: none !important;
+                border: 1px solid #dfd6c5 !important;
+                border-radius: 6px !important;
+                box-shadow: 0 4px 14px rgba(62, 50, 36, 0.06) !important;
+            }
+            body[data-theme="editorial"] .card-gastos { border-left: 4px solid #b85c38 !important; }
+            body[data-theme="editorial"] .card-invest { border-left: 4px solid #3b6e52 !important; }
+            body[data-theme="editorial"] .text-neon-ciano { color: #b85c38 !important; text-shadow: none !important; }
+            body[data-theme="editorial"] .text-neon-magenta { color: #3b6e52 !important; text-shadow: none !important; }
+            body[data-theme="editorial"] .valor-gasto { color: #9c4321 !important; text-shadow: none !important; }
+            body[data-theme="editorial"] .valor-invest { color: #2d5a41 !important; text-shadow: none !important; }
+            body[data-theme="editorial"] .text-white { color: #2c241b !important; }
+            body[data-theme="editorial"] .text-light { color: #4a3f33 !important; }
+
+            body[data-theme="editorial"] .btn-ciano {
+                background: #b85c38 !important; border: 1px solid #b85c38 !important; color: #fcfaf5 !important; border-radius: 4px;
+            }
+            body[data-theme="editorial"] .btn-ciano:hover {
+                background: #9c4321 !important; color: #fff !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .btn-magenta {
+                background: #3b6e52 !important; border: 1px solid #3b6e52 !important; color: #fcfaf5 !important; border-radius: 4px;
+            }
+            body[data-theme="editorial"] .btn-magenta:hover {
+                background: #2d5a41 !important; color: #fff !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .btn-editar {
+                border: 1px solid #b5892e !important; color: #8c661c !important; background: transparent !important; border-radius: 4px;
+            }
+            body[data-theme="editorial"] .btn-editar:hover { background: #b5892e !important; color: #fff !important; box-shadow: none !important; }
+            body[data-theme="editorial"] .btn-apagar {
+                border: 1px solid #b85c38 !important; color: #b85c38 !important; background: transparent !important; border-radius: 4px;
+            }
+            body[data-theme="editorial"] .btn-apagar:hover { background: #b85c38 !important; color: #fff !important; box-shadow: none !important; }
+            body[data-theme="editorial"] .btn-outline-light {
+                color: #2c241b !important; border-color: #c5b8a1 !important; background: #fcfaf5 !important;
+            }
+            body[data-theme="editorial"] .btn-outline-light:hover { background: #2c241b !important; color: #fcfaf5 !important; }
+
+            body[data-theme="editorial"] input,
+            body[data-theme="editorial"] select,
+            body[data-theme="editorial"] textarea,
+            body[data-theme="editorial"] .form-control,
+            body[data-theme="editorial"] .form-select {
+                background: #ffffff !important;
+                color: #2c241b !important;
+                border: 1px solid #d4c8b4 !important;
+                border-radius: 4px !important;
+            }
+            body[data-theme="editorial"] .input-group .btn {
+                background: #3b6e52 !important; color: #fcfaf5 !important; border-color: #3b6e52 !important;
+            }
+            body[data-theme="editorial"] label { color: #6e604f !important; }
+
+            body[data-theme="editorial"] .table,
+            body[data-theme="editorial"] .table-dark {
+                --bs-table-color: #2c241b;
+                --bs-table-bg: transparent;
+                --bs-table-border-color: #e5dccb;
+                --bs-table-hover-bg: #f5efe2;
+                --bs-table-hover-color: #2c241b;
+                color: #2c241b !important;
+            }
+            body[data-theme="editorial"] .table td { border-bottom: 1px solid #e5dccb !important; color: #2c241b !important; }
+            body[data-theme="editorial"] .table thead tr th { color: #6e604f !important; border-bottom: 2px solid #d4c8b4 !important; }
+            body[data-theme="editorial"] .table-hover tbody tr:hover td { background-color: #f5efe2 !important; color: #2c241b !important; }
+
+            body[data-theme="editorial"] .progress-neon { background: #e5dccb !important; border: none !important; }
+            body[data-theme="editorial"] .bar-safe { background: #3b6e52 !important; box-shadow: none !important; }
+            body[data-theme="editorial"] .bar-danger { background: #b85c38 !important; box-shadow: none !important; }
+            body[data-theme="editorial"] .pagination {
+                background: #fcfaf5 !important; border: 1px solid #d4c8b4 !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .pagination .page-link { color: #3b6e52 !important; }
+
+            /* Sidebar Editorial */
+            body[data-theme="editorial"] .btn-menu-trigger {
+                background: #fcfaf5 !important; border: 1px solid #c5b8a1 !important; color: #2c241b !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .btn-menu-trigger:hover { background: #3b6e52 !important; color: #fcfaf5 !important; border-color: #3b6e52 !important; }
+            body[data-theme="editorial"] .sidebar-neon {
+                background: #faf6ed !important; border-right: 1px solid #dfd6c5 !important; box-shadow: 4px 0 24px rgba(62, 50, 36, 0.1) !important;
+            }
+            body[data-theme="editorial"] .sidebar-header { border-bottom-color: #dfd6c5 !important; }
+            body[data-theme="editorial"] .sidebar-header div { color: #2c241b !important; }
+            body[data-theme="editorial"] .sidebar-header span { color: #b85c38 !important; }
+            body[data-theme="editorial"] .btn-fechar-sidebar { border-color: #c5b8a1 !important; color: #2c241b !important; }
+            body[data-theme="editorial"] .btn-fechar-sidebar:hover { background: #2c241b !important; color: #faf6ed !important; box-shadow: none !important; }
+            body[data-theme="editorial"] .sidebar-item {
+                background: #f3ecde !important; border: 1px solid #dfd6c5 !important; color: #2c241b !important; text-transform: none !important; letter-spacing: 0 !important;
+            }
+            body[data-theme="editorial"] .sidebar-item:hover,
+            body[data-theme="editorial"] .sidebar-item.ativo {
+                background: #3b6e52 !important; color: #fcfaf5 !important; border-color: #3b6e52 !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .tema-btn {
+                background: #f3ecde !important; border: 1px solid #d4c8b4 !important; color: #2c241b !important;
+            }
+            body[data-theme="editorial"] .tema-btn:hover,
+            body[data-theme="editorial"] .tema-btn.ativo {
+                background: #3b6e52 !important; color: #fcfaf5 !important; border-color: #3b6e52 !important; box-shadow: none !important;
+            }
+
+            /* Modais, Calculadora e Chat IA Editorial */
+            body[data-theme="editorial"] .modal-content {
+                background: #fcfaf5 !important; border: 1px solid #d4c8b4 !important; color: #2c241b !important; box-shadow: 0 12px 35px rgba(62, 50, 36, 0.16) !important;
+            }
+            body[data-theme="editorial"] .modal-header,
+            body[data-theme="editorial"] .modal-footer { border-color: #e5dccb !important; }
+            body[data-theme="editorial"] .modal-title { color: #2c241b !important; text-shadow: none !important; }
+            body[data-theme="editorial"] .btn-close-white { filter: none !important; }
+            body[data-theme="editorial"] .calc-display {
+                background: #f3ecde !important; border-color: #d4c8b4 !important; color: #2c241b !important; box-shadow: none !important;
+            }
+            body[data-theme="editorial"] .calc-btn {
+                background: #f5f0e6 !important; border-color: #d4c8b4 !important; color: #2c241b !important; font-family: 'DM Sans', sans-serif !important;
+            }
+            body[data-theme="editorial"] .calc-btn-equal { background: #3b6e52 !important; color: #fff !important; border-color: #3b6e52 !important; }
+            body[data-theme="editorial"] .juros-resultado-box { background: #f5f0e6 !important; border-color: #d4c8b4 !important; }
+            body[data-theme="editorial"] .btn-ia-flutuante {
+                background: #3b6e52 !important; color: #fcfaf5 !important; border-color: #2d5a41 !important; box-shadow: 0 4px 12px rgba(45, 90, 65, 0.3) !important;
+            }
+            body[data-theme="editorial"] .btn-feedback-flutuante {
+                background: #b85c38 !important; color: #fcfaf5 !important; border-color: #9c4321 !important; box-shadow: 0 4px 12px rgba(156, 67, 33, 0.25) !important;
+            }
+            body[data-theme="editorial"] .ia-chat-box { background: #f5f0e6 !important; border-color: #d4c8b4 !important; }
+            body[data-theme="editorial"] .ia-msg-bot { background: #fcfaf5 !important; border-color: #d4c8b4 !important; color: #2c241b !important; }
+            body[data-theme="editorial"] .ia-msg-user { background: #3b6e52 !important; border-color: #3b6e52 !important; color: #fcfaf5 !important; }
+            body[data-theme="editorial"] .ia-sugestao-btn { background: #f3ecde !important; border-color: #c5b8a1 !important; color: #2c241b !important; }
+            body[data-theme="editorial"] .ia-sugestao-btn:hover { background: #b85c38 !important; color: #fcfaf5 !important; border-color: #b85c38 !important; }
+
+
+            /* =========================================================
+               TEMA 4: RETRÔ VINTAGE (PAPEL AMARELADO / MONO / SOMBRAS SÓLIDAS)
+               ========================================================= */
+            body[data-theme="retro"] {
+                background-color: #f2e8cf !important;
+                background-image: radial-gradient(rgba(43, 45, 66, 0.12) 1px, transparent 1px) !important;
+                background-size: 18px 18px !important;
+                color: #1d1e2c !important;
+                font-family: 'IBM Plex Sans', sans-serif !important;
+            }
+            body[data-theme="retro"] h2,
+            body[data-theme="retro"] h3,
+            body[data-theme="retro"] h4,
+            body[data-theme="retro"] h5,
+            body[data-theme="retro"] h6,
+            body[data-theme="retro"] .valor-gasto,
+            body[data-theme="retro"] .valor-invest {
+                font-family: 'Space Mono', monospace !important;
+                text-shadow: none !important;
+            }
+            body[data-theme="retro"] h2 {
+                color: #1d1e2c !important;
+                text-shadow: 2px 2px 0px #e09f3e !important;
+            }
+            body[data-theme="retro"] .futuristic-card {
+                background: #fffdf7 !important;
+                backdrop-filter: none !important;
+                border: 2px solid #2b2d42 !important;
+                border-radius: 4px !important;
+                box-shadow: 5px 5px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .card-gastos { border-color: #2b2d42 !important; box-shadow: 5px 5px 0px #d95d39 !important; }
+            body[data-theme="retro"] .card-invest { border-color: #2b2d42 !important; box-shadow: 5px 5px 0px #2a6f97 !important; }
+            body[data-theme="retro"] .text-neon-ciano { color: #d95d39 !important; text-shadow: none !important; }
+            body[data-theme="retro"] .text-neon-magenta { color: #2a6f97 !important; text-shadow: none !important; }
+            body[data-theme="retro"] .valor-gasto { color: #b84221 !important; text-shadow: none !important; }
+            body[data-theme="retro"] .valor-invest { color: #1d577a !important; text-shadow: none !important; }
+            body[data-theme="retro"] .text-white { color: #1d1e2c !important; }
+            body[data-theme="retro"] .text-light { color: #1d1e2c !important; }
+
+            body[data-theme="retro"] .btn-ciano {
+                background: #d95d39 !important; border: 2px solid #2b2d42 !important; color: #fffdf7 !important;
+                font-family: 'Space Mono', monospace !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .btn-ciano:hover {
+                transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #2b2d42 !important; color: #fff !important;
+            }
+            body[data-theme="retro"] .btn-magenta {
+                background: #2a6f97 !important; border: 2px solid #2b2d42 !important; color: #fffdf7 !important;
+                font-family: 'Space Mono', monospace !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .btn-magenta:hover {
+                transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #2b2d42 !important; color: #fff !important;
+            }
+            body[data-theme="retro"] .btn-editar {
+                background: #e09f3e !important; border: 1.5px solid #2b2d42 !important; color: #1d1e2c !important; font-weight: 700;
+            }
+            body[data-theme="retro"] .btn-apagar {
+                background: #fffdf7 !important; border: 1.5px solid #c1121f !important; color: #c1121f !important; font-weight: 700;
+            }
+            body[data-theme="retro"] .btn-apagar:hover { background: #c1121f !important; color: #fff !important; box-shadow: none !important; }
+            body[data-theme="retro"] .btn-outline-light {
+                background: #e09f3e !important; color: #1d1e2c !important; border: 2px solid #2b2d42 !important; font-weight: 700;
+            }
+
+            body[data-theme="retro"] input,
+            body[data-theme="retro"] select,
+            body[data-theme="retro"] textarea,
+            body[data-theme="retro"] .form-control,
+            body[data-theme="retro"] .form-select {
+                background: #fffdf7 !important;
+                color: #1d1e2c !important;
+                border: 2px solid #2b2d42 !important;
+                border-radius: 3px !important;
+            }
+            body[data-theme="retro"] .input-group { box-shadow: 4px 4px 0px #2b2d42 !important; }
+            body[data-theme="retro"] .input-group .btn {
+                background: #e09f3e !important; color: #1d1e2c !important; border: 2px solid #2b2d42 !important; font-weight: 700;
+            }
+            body[data-theme="retro"] label { color: #2b2d42 !important; font-family: 'Space Mono', monospace !important; font-weight: 700; }
+
+            body[data-theme="retro"] .table,
+            body[data-theme="retro"] .table-dark {
+                --bs-table-color: #1d1e2c;
+                --bs-table-bg: transparent;
+                --bs-table-border-color: #2b2d42;
+                --bs-table-hover-bg: #f2e8cf;
+                --bs-table-hover-color: #1d1e2c;
+                color: #1d1e2c !important;
+            }
+            body[data-theme="retro"] .table td { border-bottom: 1px dashed #2b2d42 !important; color: #1d1e2c !important; }
+            body[data-theme="retro"] .table thead tr th {
+                color: #1d1e2c !important; border-bottom: 2px solid #2b2d42 !important; font-family: 'Space Mono', monospace !important;
+            }
+            body[data-theme="retro"] .table-hover tbody tr:hover td { background-color: #f2e8cf !important; color: #1d1e2c !important; }
+
+            body[data-theme="retro"] .progress-neon { background: #fffdf7 !important; border: 2px solid #2b2d42 !important; height: 15px; }
+            body[data-theme="retro"] .bar-safe { background: #2a6f97 !important; box-shadow: none !important; }
+            body[data-theme="retro"] .bar-danger { background: #d95d39 !important; box-shadow: none !important; }
+            body[data-theme="retro"] .pagination {
+                background: #fffdf7 !important; border: 2px solid #2b2d42 !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .pagination .page-link { color: #1d1e2c !important; font-family: 'Space Mono', monospace !important; }
+
+            /* Sidebar Retrô */
+            body[data-theme="retro"] .btn-menu-trigger {
+                background: #e09f3e !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .sidebar-neon {
+                background: #f7f1e1 !important; border-right: 3px solid #2b2d42 !important; box-shadow: 6px 0 0 rgba(43, 45, 66, 0.25) !important;
+            }
+            body[data-theme="retro"] .sidebar-header { border-bottom: 2px solid #2b2d42 !important; }
+            body[data-theme="retro"] .sidebar-header div { color: #1d1e2c !important; }
+            body[data-theme="retro"] .sidebar-header span { color: #d95d39 !important; }
+            body[data-theme="retro"] .btn-fechar-sidebar {
+                border: 2px solid #2b2d42 !important; color: #1d1e2c !important; background: #fffdf7 !important;
+            }
+            body[data-theme="retro"] .sidebar-item {
+                background: #fffdf7 !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important;
+                font-family: 'Space Mono', monospace !important; font-size: 0.82rem !important; box-shadow: 2px 2px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .sidebar-item:hover,
+            body[data-theme="retro"] .sidebar-item.ativo {
+                background: #e09f3e !important; color: #1d1e2c !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .tema-btn {
+                background: #fffdf7 !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important;
+                font-family: 'Space Mono', monospace !important; box-shadow: 2px 2px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .tema-btn:hover,
+            body[data-theme="retro"] .tema-btn.ativo {
+                background: #2a6f97 !important; color: #fffdf7 !important; box-shadow: 2px 2px 0px #2b2d42 !important;
+            }
+
+            /* Modais, Calculadora e Chat IA Retrô */
+            body[data-theme="retro"] .modal-content {
+                background: #fffdf7 !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important; box-shadow: 6px 6px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .modal-header,
+            body[data-theme="retro"] .modal-footer { border-color: #2b2d42 !important; }
+            body[data-theme="retro"] .modal-title { color: #1d1e2c !important; text-shadow: none !important; }
+            body[data-theme="retro"] .btn-close-white { filter: none !important; }
+            body[data-theme="retro"] .calc-display {
+                background: #d8e2dc !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important; font-family: 'Space Mono', monospace !important; box-shadow: none !important;
+            }
+            body[data-theme="retro"] .calc-btn {
+                background: #f2e8cf !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important; font-family: 'Space Mono', monospace !important;
+            }
+            body[data-theme="retro"] .calc-btn-equal { background: #d95d39 !important; color: #fffdf7 !important; }
+            body[data-theme="retro"] .juros-resultado-box { background: #f2e8cf !important; border: 2px solid #2b2d42 !important; }
+            body[data-theme="retro"] .btn-ia-flutuante {
+                background: #2a6f97 !important; color: #fffdf7 !important; border: 2px solid #2b2d42 !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .btn-feedback-flutuante {
+                background: #e09f3e !important; color: #1d1e2c !important; border: 2px solid #2b2d42 !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+            }
+            body[data-theme="retro"] .ia-chat-box { background: #f2e8cf !important; border: 2px solid #2b2d42 !important; }
+            body[data-theme="retro"] .ia-msg-bot { background: #fffdf7 !important; border: 2px solid #2b2d42 !important; color: #1d1e2c !important; }
+            body[data-theme="retro"] .ia-msg-user { background: #2a6f97 !important; border: 2px solid #2b2d42 !important; color: #fffdf7 !important; }
+            body[data-theme="retro"] .ia-sugestao-btn {
+                background: #fffdf7 !important; border: 1.5px solid #2b2d42 !important; color: #1d1e2c !important; font-family: 'Space Mono', monospace !important;
+            }
+            body[data-theme="retro"] .ia-sugestao-btn:hover { background: #e09f3e !important; color: #1d1e2c !important; }
+        }
+    </style>
+
+    <script>
+        const PALETAS_GRAFICOS = {
+            neon: {
+                despesaBg: 'rgba(0, 240, 255, 0.15)',
+                despesaBarBg: 'rgba(0, 240, 255, 0.3)',
+                despesaBorder: '#00f0ff',
+                investBg: 'rgba(255, 0, 255, 0.15)',
+                investBarBg: 'rgba(255, 0, 255, 0.3)',
+                investBorder: '#ff00ff',
+                texto: '#e0e0e0',
+                eixoX: '#cccccc',
+                eixoY: '#ffffff',
+                grade: 'rgba(255, 255, 255, 0.05)',
+                fonte: "'Rajdhani', sans-serif"
+            },
+            minimal: {
+                despesaBg: 'rgba(225, 29, 72, 0.82)',
+                despesaBarBg: 'rgba(225, 29, 72, 0.82)',
+                despesaBorder: '#be123c',
+                investBg: 'rgba(79, 70, 229, 0.82)',
+                investBarBg: 'rgba(79, 70, 229, 0.82)',
+                investBorder: '#4338ca',
+                texto: '#0f172a',
+                eixoX: '#64748b',
+                eixoY: '#1e293b',
+                grade: 'rgba(15, 23, 42, 0.07)',
+                fonte: "'Inter', sans-serif"
+            },
+            editorial: {
+                despesaBg: 'rgba(184, 92, 56, 0.85)',
+                despesaBarBg: 'rgba(184, 92, 56, 0.82)',
+                despesaBorder: '#9c4321',
+                investBg: 'rgba(59, 110, 82, 0.85)',
+                investBarBg: 'rgba(59, 110, 82, 0.82)',
+                investBorder: '#2d5a41',
+                texto: '#2c241b',
+                eixoX: '#6e604f',
+                eixoY: '#2c241b',
+                grade: 'rgba(44, 36, 27, 0.09)',
+                fonte: "'DM Sans', sans-serif"
+            },
+            retro: {
+                despesaBg: '#d95d39',
+                despesaBarBg: '#d95d39',
+                despesaBorder: '#2b2d42',
+                investBg: '#2a6f97',
+                investBarBg: '#2a6f97',
+                investBorder: '#2b2d42',
+                texto: '#1d1e2c',
+                eixoX: '#2b2d42',
+                eixoY: '#1d1e2c',
+                grade: 'rgba(43, 45, 66, 0.16)',
+                fonte: "'Space Mono', monospace"
+            }
+        };
+
+        function atualizarGraficosTema(tema) {
+            const p = PALETAS_GRAFICOS[tema] || PALETAS_GRAFICOS.neon;
+
+            if (window.chartBalanco) {
+                window.chartBalanco.data.datasets[0].backgroundColor = [p.despesaBg, p.investBg];
+                window.chartBalanco.data.datasets[0].borderColor = [p.despesaBorder, p.investBorder];
+                window.chartBalanco.options.plugins.legend.labels.color = p.texto;
+                window.chartBalanco.options.plugins.legend.labels.font = { family: p.fonte, size: 13, weight: 'bold' };
+                window.chartBalanco.update();
+            }
+
+            if (window.chartDespesas) {
+                window.chartDespesas.data.datasets[0].backgroundColor = p.despesaBarBg;
+                window.chartDespesas.data.datasets[0].borderColor = p.despesaBorder;
+                window.chartDespesas.data.datasets[0].borderWidth = tema === 'retro' ? 2 : 1;
+                window.chartDespesas.options.scales.x.ticks.color = p.eixoX;
+                window.chartDespesas.options.scales.x.grid.color = p.grade;
+                window.chartDespesas.options.scales.y.ticks.color = p.eixoY;
+                window.chartDespesas.update();
+            }
+
+            if (window.chartInvestimentos) {
+                window.chartInvestimentos.data.datasets[0].backgroundColor = p.investBarBg;
+                window.chartInvestimentos.data.datasets[0].borderColor = p.investBorder;
+                window.chartInvestimentos.data.datasets[0].borderWidth = tema === 'retro' ? 2 : 1;
+                window.chartInvestimentos.options.scales.x.ticks.color = p.eixoX;
+                window.chartInvestimentos.options.scales.x.grid.color = p.grade;
+                window.chartInvestimentos.options.scales.y.ticks.color = p.eixoY;
+                window.chartInvestimentos.update();
+            }
+        }
+
+        function aplicarTema(tema) {
+            const temaValido = PALETAS_GRAFICOS[tema] ? tema : 'neon';
+
+            if (temaValido === 'neon') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', temaValido);
+            }
+
+            localStorage.setItem('temaPainelFinanceiro', temaValido);
+
+            document.querySelectorAll('.tema-btn').forEach(btn => {
+                btn.classList.toggle('ativo', btn.dataset.temaOpcao === temaValido);
+            });
+
+            atualizarGraficosTema(temaValido);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const temaSalvo = localStorage.getItem('temaPainelFinanceiro') || 'neon';
+            aplicarTema(temaSalvo);
+        });
+    </script>
 </body>
 </html>

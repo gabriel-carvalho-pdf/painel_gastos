@@ -1,0 +1,473 @@
+<!-- Fontes dos temas secundários -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    /* =========================================================
+       TEMA 2: MINIMALISTA CLEAN (PÁGINAS SECUNDÁRIAS)
+       ========================================================= */
+    body[data-theme="minimal"] {
+        background-color: #f4f6f9 !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        font-family: 'Inter', sans-serif !important;
+    }
+    body[data-theme="minimal"] .titulo-neon {
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        color: #0f172a !important;
+        filter: none !important;
+        text-transform: none !important;
+        letter-spacing: -1px !important;
+    }
+    body[data-theme="minimal"] .titulo-neon:hover {
+        filter: none !important;
+        transform: none !important;
+    }
+    body[data-theme="minimal"] h1,
+    body[data-theme="minimal"] h2,
+    body[data-theme="minimal"] h3,
+    body[data-theme="minimal"] h4,
+    body[data-theme="minimal"] h5 {
+        color: #0f172a !important;
+        text-shadow: none !important;
+        letter-spacing: -0.3px !important;
+    }
+    body[data-theme="minimal"] .futuristic-card,
+    body[data-theme="minimal"] .card {
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+        color: #0f172a !important;
+    }
+    body[data-theme="minimal"] .text-neon-ciano { color: #2563eb !important; text-shadow: none !important; }
+    body[data-theme="minimal"] .text-neon-magenta { color: #4f46e5 !important; text-shadow: none !important; }
+    body[data-theme="minimal"] .text-light,
+    body[data-theme="minimal"] .text-white { color: #1e293b !important; }
+    body[data-theme="minimal"] .text-muted,
+    body[data-theme="minimal"] .helptext,
+    body[data-theme="minimal"] small { color: #64748b !important; }
+
+    body[data-theme="minimal"] label,
+    body[data-theme="minimal"] .form-label {
+        color: #334155 !important;
+        font-weight: 600 !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+    }
+    body[data-theme="minimal"] input,
+    body[data-theme="minimal"] select,
+    body[data-theme="minimal"] textarea,
+    body[data-theme="minimal"] .form-control,
+    body[data-theme="minimal"] .form-select {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="minimal"] input:focus,
+    body[data-theme="minimal"] select:focus,
+    body[data-theme="minimal"] textarea:focus {
+        background: #ffffff !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    }
+    body[data-theme="minimal"] #btn_olho { color: #475569 !important; }
+
+    body[data-theme="minimal"] .btn-neon,
+    body[data-theme="minimal"] .btn-ciano {
+        background: #0f172a !important;
+        border: 1px solid #0f172a !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        letter-spacing: 0.5px !important;
+    }
+    body[data-theme="minimal"] .btn-neon:hover,
+    body[data-theme="minimal"] .btn-ciano:hover {
+        background: #2563eb !important;
+        border-color: #2563eb !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    }
+    body[data-theme="minimal"] .btn-neon-orange,
+    body[data-theme="minimal"] .btn-editar {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        border-radius: 8px !important;
+        letter-spacing: 0.5px !important;
+    }
+    body[data-theme="minimal"] .btn-neon-orange:hover,
+    body[data-theme="minimal"] .btn-editar:hover {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="minimal"] .btn-magenta {
+        background: #4f46e5 !important;
+        border: 1px solid #4f46e5 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+    }
+    body[data-theme="minimal"] .btn-outline-light {
+        color: #334155 !important;
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+    }
+    body[data-theme="minimal"] .btn-outline-light:hover {
+        background: #0f172a !important;
+        color: #ffffff !important;
+    }
+
+
+    /* =========================================================
+       TEMA 3: EDITORIAL ORGÂNICO (PÁGINAS SECUNDÁRIAS)
+       ========================================================= */
+    body[data-theme="editorial"] {
+        background-color: #f5f0e6 !important;
+        background-image: none !important;
+        color: #2c241b !important;
+        font-family: 'DM Sans', sans-serif !important;
+    }
+    body[data-theme="editorial"] .titulo-neon {
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        color: #2c241b !important;
+        filter: none !important;
+        font-family: 'Playfair Display', serif !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+    }
+    body[data-theme="editorial"] .titulo-neon:hover {
+        filter: none !important;
+        transform: none !important;
+    }
+    body[data-theme="editorial"] h1,
+    body[data-theme="editorial"] h2,
+    body[data-theme="editorial"] h3,
+    body[data-theme="editorial"] h4,
+    body[data-theme="editorial"] h5 {
+        font-family: 'Playfair Display', serif !important;
+        color: #2c241b !important;
+        text-shadow: none !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+    }
+    body[data-theme="editorial"] .futuristic-card,
+    body[data-theme="editorial"] .card {
+        background: #fcfaf5 !important;
+        backdrop-filter: none !important;
+        border: 1px solid #dfd6c5 !important;
+        border-top: 4px solid #3b6e52 !important;
+        border-radius: 6px !important;
+        box-shadow: 0 6px 22px rgba(62, 50, 36, 0.08) !important;
+        color: #2c241b !important;
+    }
+    body[data-theme="editorial"] .text-neon-ciano { color: #b85c38 !important; text-shadow: none !important; }
+    body[data-theme="editorial"] .text-neon-magenta { color: #3b6e52 !important; text-shadow: none !important; }
+    body[data-theme="editorial"] .text-light,
+    body[data-theme="editorial"] .text-white { color: #2c241b !important; }
+    body[data-theme="editorial"] .text-muted,
+    body[data-theme="editorial"] .helptext,
+    body[data-theme="editorial"] small { color: #6e604f !important; }
+
+    body[data-theme="editorial"] label,
+    body[data-theme="editorial"] .form-label {
+        color: #5c4f3d !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.3px !important;
+    }
+    body[data-theme="editorial"] input,
+    body[data-theme="editorial"] select,
+    body[data-theme="editorial"] textarea,
+    body[data-theme="editorial"] .form-control,
+    body[data-theme="editorial"] .form-select {
+        background: #ffffff !important;
+        color: #2c241b !important;
+        border: 1px solid #d4c8b4 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="editorial"] input:focus,
+    body[data-theme="editorial"] select:focus,
+    body[data-theme="editorial"] textarea:focus {
+        border-color: #3b6e52 !important;
+        box-shadow: 0 0 0 3px rgba(59, 110, 82, 0.14) !important;
+    }
+    body[data-theme="editorial"] #btn_olho { color: #5c4f3d !important; }
+
+    body[data-theme="editorial"] .btn-neon,
+    body[data-theme="editorial"] .btn-ciano,
+    body[data-theme="editorial"] .btn-magenta {
+        background: #3b6e52 !important;
+        border: 1px solid #3b6e52 !important;
+        color: #fcfaf5 !important;
+        border-radius: 4px !important;
+        letter-spacing: 1px !important;
+    }
+    body[data-theme="editorial"] .btn-neon:hover,
+    body[data-theme="editorial"] .btn-ciano:hover,
+    body[data-theme="editorial"] .btn-magenta:hover {
+        background: #2d5a41 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="editorial"] .btn-neon-orange,
+    body[data-theme="editorial"] .btn-editar {
+        background: transparent !important;
+        border: 1px solid #b85c38 !important;
+        color: #b85c38 !important;
+        border-radius: 4px !important;
+    }
+    body[data-theme="editorial"] .btn-neon-orange:hover,
+    body[data-theme="editorial"] .btn-editar:hover {
+        background: #b85c38 !important;
+        color: #fcfaf5 !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="editorial"] .btn-outline-light {
+        color: #2c241b !important;
+        border-color: #c5b8a1 !important;
+        background: #fcfaf5 !important;
+    }
+    body[data-theme="editorial"] .btn-outline-light:hover {
+        background: #2c241b !important;
+        color: #fcfaf5 !important;
+    }
+
+
+    /* =========================================================
+       TEMA 4: RETRÔ VINTAGE (PÁGINAS SECUNDÁRIAS)
+       ========================================================= */
+    body[data-theme="retro"] {
+        background-color: #f2e8cf !important;
+        background-image: radial-gradient(rgba(43, 45, 66, 0.12) 1px, transparent 1px) !important;
+        background-size: 18px 18px !important;
+        color: #1d1e2c !important;
+        font-family: 'IBM Plex Sans', sans-serif !important;
+    }
+    body[data-theme="retro"] .titulo-neon {
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        color: #1d1e2c !important;
+        filter: none !important;
+        font-family: 'Space Mono', monospace !important;
+        text-shadow: 3px 3px 0px #e09f3e !important;
+        letter-spacing: 2px !important;
+    }
+    body[data-theme="retro"] .titulo-neon:hover {
+        filter: none !important;
+        transform: translate(-1px, -1px) !important;
+    }
+    body[data-theme="retro"] h1,
+    body[data-theme="retro"] h2,
+    body[data-theme="retro"] h3,
+    body[data-theme="retro"] h4,
+    body[data-theme="retro"] h5 {
+        font-family: 'Space Mono', monospace !important;
+        color: #1d1e2c !important;
+        text-shadow: none !important;
+    }
+    body[data-theme="retro"] .futuristic-card,
+    body[data-theme="retro"] .card {
+        background: #fffdf7 !important;
+        backdrop-filter: none !important;
+        border: 2px solid #2b2d42 !important;
+        border-radius: 4px !important;
+        box-shadow: 6px 6px 0px #2b2d42 !important;
+        color: #1d1e2c !important;
+    }
+    body[data-theme="retro"] .text-neon-ciano { color: #d95d39 !important; text-shadow: none !important; }
+    body[data-theme="retro"] .text-neon-magenta { color: #2a6f97 !important; text-shadow: none !important; }
+    body[data-theme="retro"] .text-light,
+    body[data-theme="retro"] .text-white { color: #1d1e2c !important; }
+    body[data-theme="retro"] .text-muted,
+    body[data-theme="retro"] .helptext,
+    body[data-theme="retro"] small { color: #4a4e69 !important; }
+
+    body[data-theme="retro"] label,
+    body[data-theme="retro"] .form-label {
+        color: #2b2d42 !important;
+        font-family: 'Space Mono', monospace !important;
+        font-weight: 700 !important;
+    }
+    body[data-theme="retro"] input,
+    body[data-theme="retro"] select,
+    body[data-theme="retro"] textarea,
+    body[data-theme="retro"] .form-control,
+    body[data-theme="retro"] .form-select {
+        background: #fffdf7 !important;
+        color: #1d1e2c !important;
+        border: 2px solid #2b2d42 !important;
+        border-radius: 3px !important;
+        box-shadow: none !important;
+    }
+    body[data-theme="retro"] input:focus,
+    body[data-theme="retro"] select:focus,
+    body[data-theme="retro"] textarea:focus {
+        background: #ffffff !important;
+        border-color: #d95d39 !important;
+        box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] #btn_olho { color: #2b2d42 !important; }
+
+    body[data-theme="retro"] .btn-neon,
+    body[data-theme="retro"] .btn-ciano {
+        background: #2a6f97 !important;
+        border: 2px solid #2b2d42 !important;
+        color: #fffdf7 !important;
+        font-family: 'Space Mono', monospace !important;
+        border-radius: 3px !important;
+        box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] .btn-neon:hover,
+    body[data-theme="retro"] .btn-ciano:hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0px #2b2d42 !important;
+        color: #ffffff !important;
+    }
+    body[data-theme="retro"] .btn-neon-orange,
+    body[data-theme="retro"] .btn-editar {
+        background: #e09f3e !important;
+        border: 2px solid #2b2d42 !important;
+        color: #1d1e2c !important;
+        font-family: 'Space Mono', monospace !important;
+        border-radius: 3px !important;
+        box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] .btn-neon-orange:hover,
+    body[data-theme="retro"] .btn-editar:hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0px #2b2d42 !important;
+        color: #1d1e2c !important;
+    }
+    body[data-theme="retro"] .btn-magenta {
+        background: #d95d39 !important;
+        border: 2px solid #2b2d42 !important;
+        color: #fffdf7 !important;
+        font-family: 'Space Mono', monospace !important;
+        box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] .btn-outline-light {
+        background: #fffdf7 !important;
+        color: #1d1e2c !important;
+        border: 2px solid #2b2d42 !important;
+        font-family: 'Space Mono', monospace !important;
+    }
+    /* Link de voltar (editar.html e páginas com retorno) */
+    body[data-theme="minimal"] .link-voltar { color: #64748b !important; }
+    body[data-theme="minimal"] .link-voltar:hover { color: #0f172a !important; }
+
+    body[data-theme="editorial"] .link-voltar { color: #6e604f !important; }
+    body[data-theme="editorial"] .link-voltar:hover { color: #2c241b !important; }
+
+    body[data-theme="retro"] .link-voltar { color: #4a4e69 !important; font-family: 'Space Mono', monospace !important; }
+    body[data-theme="retro"] .link-voltar:hover { color: #d95d39 !important; }
+
+    /* Ajustes específicos do alterar_senha.html */
+    body[data-theme="minimal"] input:focus { color: #0f172a !important; }
+    body[data-theme="minimal"] .btn-neon-magenta {
+        background: #4f46e5 !important; border: 1px solid #4f46e5 !important; color: #ffffff !important; border-radius: 8px !important;
+    }
+    body[data-theme="minimal"] .btn-neon-magenta:hover {
+        background: #4338ca !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+    }
+    body[data-theme="minimal"] .btn-outline-secondary {
+        color: #475569 !important; border-color: #cbd5e1 !important; border-radius: 8px !important;
+    }
+    body[data-theme="minimal"] .btn-outline-secondary:hover {
+        background: #f1f5f9 !important; color: #0f172a !important;
+    }
+
+    body[data-theme="editorial"] input:focus { color: #2c241b !important; }
+    body[data-theme="editorial"] .btn-neon-magenta {
+        background: #3b6e52 !important; border: 1px solid #3b6e52 !important; color: #fcfaf5 !important; border-radius: 4px !important;
+    }
+    body[data-theme="editorial"] .btn-neon-magenta:hover {
+        background: #2d5a41 !important; color: #ffffff !important; box-shadow: none !important;
+    }
+    body[data-theme="editorial"] .btn-outline-secondary {
+        color: #5c4f3d !important; border-color: #c5b8a1 !important; border-radius: 4px !important;
+    }
+    body[data-theme="editorial"] .btn-outline-secondary:hover {
+        background: #e5dccb !important; color: #2c241b !important;
+    }
+
+    body[data-theme="retro"] input:focus { color: #1d1e2c !important; }
+    body[data-theme="retro"] .btn-neon-magenta {
+        background: #2a6f97 !important; border: 2px solid #2b2d42 !important; color: #fffdf7 !important;
+        font-family: 'Space Mono', monospace !important; border-radius: 3px !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] .btn-neon-magenta:hover {
+        transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #2b2d42 !important; color: #ffffff !important;
+    }
+    body[data-theme="retro"] .btn-outline-secondary {
+        background: #fffdf7 !important; color: #1d1e2c !important; border: 2px solid #2b2d42 !important;
+        font-family: 'Space Mono', monospace !important; border-radius: 3px !important;
+    }
+    body[data-theme="retro"] .btn-outline-secondary:hover {
+        background: #e09f3e !important; color: #1d1e2c !important;
+    }
+
+    /* Ajustes específicos do perfil.html */
+    body[data-theme="minimal"] .btn-outline-warning {
+        background: #fffbeb !important; color: #b45309 !important; border: 1px solid #f59e0b !important; border-radius: 8px !important;
+    }
+    body[data-theme="minimal"] .btn-outline-warning:hover {
+        background: #f59e0b !important; color: #ffffff !important;
+    }
+    body[data-theme="minimal"] input:disabled {
+        background: #e2e8f0 !important; color: #475569 !important; opacity: 0.85 !important;
+    }
+
+    body[data-theme="editorial"] .btn-outline-warning {
+        background: transparent !important; color: #b85c38 !important; border: 1px solid #b85c38 !important; border-radius: 4px !important;
+    }
+    body[data-theme="editorial"] .btn-outline-warning:hover {
+        background: #b85c38 !important; color: #fcfaf5 !important;
+    }
+    body[data-theme="editorial"] input:disabled {
+        background: #efe8da !important; color: #6e604f !important; opacity: 0.85 !important;
+    }
+
+    body[data-theme="retro"] .btn-outline-warning {
+        background: #e09f3e !important; color: #1d1e2c !important; border: 2px solid #2b2d42 !important;
+        font-family: 'Space Mono', monospace !important; border-radius: 3px !important; box-shadow: 3px 3px 0px #2b2d42 !important;
+    }
+    body[data-theme="retro"] .btn-outline-warning:hover {
+        transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #2b2d42 !important; color: #1d1e2c !important;
+    }
+    body[data-theme="retro"] input:disabled {
+        background: #e9dfc7 !important; color: #4a4e69 !important; opacity: 0.9 !important;
+    }
+
+    /* Ajustes finos do registrar.html (regras de senha, erros e hover sem brilho neon) */
+    body[data-theme="minimal"] .link-voltar:hover,
+    body[data-theme="editorial"] .link-voltar:hover,
+    body[data-theme="retro"] .link-voltar:hover {
+        text-shadow: none !important;
+    }
+
+    body[data-theme="minimal"] ul { color: #64748b !important; }
+    body[data-theme="minimal"] ul.errorlist { color: #dc2626 !important; text-shadow: none !important; font-weight: 600; }
+
+    body[data-theme="editorial"] ul { color: #6e604f !important; }
+    body[data-theme="editorial"] ul.errorlist { color: #b85c38 !important; text-shadow: none !important; font-weight: 600; }
+
+    body[data-theme="retro"] ul { color: #4a4e69 !important; }
+    body[data-theme="retro"] ul.errorlist { color: #c1121f !important; text-shadow: none !important; font-weight: 700; }
+</style>
+
+<script>
+    (function() {
+        const temaSalvo = localStorage.getItem('temaPainelFinanceiro') || 'neon';
+        if (temaSalvo !== 'neon') {
+            document.body.setAttribute('data-theme', temaSalvo);
+        }
+    })();
+</script>
