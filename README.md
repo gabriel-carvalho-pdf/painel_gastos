@@ -42,19 +42,6 @@ O usuário pode alternar instantaneamente entre **4 estilos completos**, com pre
 
 ---
 
-## 🖼️ Capturas de Tela
-
-> *Substitua os espaços abaixo pelos prints do seu painel (dica: use uma pasta `docs/` ou `screenshots/` no repositório).*
-
-| Cyber Neon (Padrão) | Minimalista Clean |
-| :---: | :---: |
-| `![Tema Cyber Neon](docs/print-neon.png)` | `![Tema Minimalista](docs/print-minimal.png)` |
-
-| Editorial Orgânico | Assistente de I.A. |
-| :---: | :---: |
-| `![Tema Editorial](docs/print-editorial.png)` | `![Assistente IA](docs/print-ia.png)` |
-
----
 
 ## 🧰 Tecnologias Utilizadas
 
